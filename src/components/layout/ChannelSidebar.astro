@@ -1,0 +1,122 @@
+---
+/** Channel list. Structure comes from src/config/navigation.ts. */
+import Icon from '@/components/ui/Icon.astro';
+import { NAVIGATION, SITE } from '@/config/navigation';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+// The most specific matching channel wins, so /projects/kind/package highlights #packages, not #all-projects.
+const all = NAVIGATION.flatMap((c) => c.channels);
+const active = all
+  .filter((ch) => path === ch.href || (ch.matchPrefix && path.startsWith(ch.href + '/')))
+  .sort((a, b) => b.href.length - a.href.length)[0];
+---
+<aside class="sidebar" aria-label="Channels">
+  <header class="server">
+    <a href="/">{SITE.serverName}</a>
+    <Icon name="chevron" size={18} />
+  </header>
+
+  <nav class="channels scroll">
+    {
+      NAVIGATION.map((cat) => (
+        <section>
+          <h2 class="category">
+            {cat.label}
+            <Icon name="chevron" size={12} />
+          </h2>
+          <ul>
+            {cat.channels.map((ch) => (
+              <li>
+                <a href={ch.href} class="channel" aria-current={ch === active ? 'page' : undefined}>
+                  <Icon name={ch.icon ?? 'hash'} size={20} class="ch-icon" />
+                  <span>{ch.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </nav>
+</aside>
+
+<style>
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: var(--bg-sidebar);
+    border-top: 1px solid var(--border-subtle);
+    border-left: 1px solid var(--border-subtle);
+    border-top-left-radius: var(--radius-md);
+  }
+  .server {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: var(--header-h);
+    padding: 0 12px 0 16px;
+    flex: none;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-header);
+  }
+  .server a {
+    color: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .channels {
+    flex: 1;
+    /* leave room for the floating user panel */
+    padding: 8px 8px 80px;
+  }
+  .category {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 20px 0 4px;
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--channels-default);
+  }
+  section:first-child .category {
+    margin-top: 8px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li + li {
+    margin-top: 2px;
+  }
+  .channel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    color: var(--channels-default);
+    font-weight: 500;
+  }
+  .channel :global(.ch-icon) {
+    flex: none;
+  }
+  .channel:hover {
+    background: var(--bg-hover);
+    color: var(--text-default);
+    text-decoration: none;
+  }
+  .channel[aria-current='page'] {
+    background: var(--background-mod-normal);
+    color: var(--text-strong);
+  }
+</style>

@@ -1,0 +1,19 @@
+# Your identity. Shown in the profile card, resume, meta tags and /api/profile.json.
+me:
+  name: Ibrohimjon
+  handle: Ibo Umbrel
+  role: Full-Stack Developer · Founder of Umbrella Labs
+  bio: Full-stack developer trying to have fun 😁
+  status: Building things with JavaScript
+  email: ibo.umbrel@proton.me
+  specialties: [Node.js, React, Express.js, React Native + Expo]
+  about: >-
+    Full-Stack Developer and Founder of Umbrella Labs. 3 years building web, mobile,
+    backend, browser extension, and Telegram automation products with a strong focus
+    on modern JavaScript architecture. Student at Millat Umidi University.
+  languages: []
+  avatar: ../assets/images/avatar.webp
+  banner: ../assets/images/banner.webp
+  photos:
+    - { src: ../assets/images/selfie-1.webp, alt: "Selfie of Ibo in low light" }
+    - { src: ../assets/images/selfie-2.webp, alt: "Moody selfie of Ibo wearing glasses" }

@@ -1,0 +1,96 @@
+---
+/** A post shown in a channel as a message with a link embed and tag "reactions". */
+import Message from './Message.astro';
+import Icon from './Icon.astro';
+import { readingTime, type Post } from '@/lib/content';
+
+interface Props {
+  post: Post;
+  /** First message on the page: load its avatar eagerly. */
+  eager?: boolean;
+}
+const { post, eager = false } = Astro.props;
+const { title, description, date, tags, pinned, draft } = post.data;
+const search = `${title} ${description} ${tags.join(' ')}`.toLowerCase();
+---
+<Message
+  eager={eager}
+  as="article"
+  date={date}
+  badge={draft ? 'Draft' : pinned ? 'Pinned' : undefined}
+  data-post=""
+  data-tags={tags.join(',')}
+  data-search={search}
+>
+  <a class="embed" href={`/posts/${post.id}`}>
+    <span class="kicker"><Icon name="doc" size={14} /> {readingTime(post.body)} min read</span>
+    <strong class="title">{title}</strong>
+    <span class="desc">{description}</span>
+  </a>
+  {
+    tags.length > 0 && (
+      <div class="reactions">
+        {tags.map((t) => (
+          <a class="reaction" href={`/posts?tag=${encodeURIComponent(t)}`}>
+            #{t}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</Message>
+
+<style>
+  .embed {
+    display: grid;
+    gap: 6px;
+    max-width: 520px;
+    margin-top: 6px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--blurple);
+    border-radius: var(--radius-sm);
+    background: var(--bg-embed);
+    color: var(--text-normal);
+  }
+  .embed:hover {
+    text-decoration: none;
+  }
+  .embed:hover .title {
+    text-decoration: underline;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .title {
+    color: var(--text-link);
+    font-weight: 600;
+  }
+  .desc {
+    font-size: 14px;
+  }
+  .reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .reaction {
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--background-mod-subtle);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .reaction:hover {
+    border-color: var(--border);
+    text-decoration: none;
+    color: var(--text-normal);
+  }
+</style>

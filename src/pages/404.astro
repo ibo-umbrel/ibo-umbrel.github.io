@@ -1,0 +1,9 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+---
+<AppLayout title="Not found" channel="unknown-channel" topic="This channel doesn't exist">
+  <ChannelIntro channel="unknown-channel" title="Hmm, this channel doesn't exist 🤔">
+    The link might be old or mistyped. Head back to <a href="/">#welcome</a> or browse <a href="/posts">#posts</a>.
+  </ChannelIntro>
+</AppLayout>

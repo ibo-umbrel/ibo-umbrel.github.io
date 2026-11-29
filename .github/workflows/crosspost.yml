@@ -1,0 +1,44 @@
+# Manually (re-)share specific posts. Actions tab > Cross-post > Run workflow.
+# Useful for posts that were skipped, failed, or when you add a new platform.
+name: Cross-post
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Post ids (file names without .md), space separated
+        required: true
+      platforms:
+        description: Limit to platforms (space separated, e.g. "telegram x"). Empty = what the post allows.
+        required: false
+        default: ''
+      live:
+        description: Actually publish (unchecked = dry run, prints what would be sent)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  crosspost:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Cross-post
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://ibo-umbrel.github.io' }}
+          POST_IDS: ${{ inputs.ids }}
+          ONLY: ${{ inputs.platforms }}
+          LIVE: ${{ inputs.live && '--live' || '' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: node scripts/crosspost/index.mjs $LIVE ${ONLY:+--only "$ONLY"} $POST_IDS

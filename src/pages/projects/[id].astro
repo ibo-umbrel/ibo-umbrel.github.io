@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import AppLayout from '@/layouts/AppLayout.astro';
+import Message from '@/components/ui/Message.astro';
+import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
+import PostMessage from '@/components/ui/PostMessage.astro';
+import { getPosts, getProjects, PROJECT_KINDS, type Project } from '@/lib/content';
+
+export const getStaticPaths = (async () =>
+  (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }))) satisfies GetStaticPaths;
+
+const { project } = Astro.props as { project: Project };
+const { Content } = await render(project);
+const related = (await getPosts()).filter((p) => p.data.projects.some((ref) => ref.id === project.id));
+const { name, tagline, kind } = project.data;
+---
+<AppLayout title={name} description={tagline} channel={PROJECT_KINDS[kind].channel} topic={`${name} — ${tagline}`}>
+  <nav class="crumbs"><a href={`/projects/kind/${kind}`}>← #{PROJECT_KINDS[kind].channel}</a></nav>
+  <Message eager date={project.data.started}>
+    <ProjectEmbed project={project} />
+    <div class="prose details"><Content /></div>
+  </Message>
+  {
+    related.length > 0 && (
+      <>
+        <h2 class="related">Posts about {name}</h2>
+        {related.map((p) => <PostMessage post={p} />)}
+      </>
+    )
+  }
+</AppLayout>
+
+<style>
+  .crumbs {
+    padding: 16px 16px 0;
+    font-size: 14px;
+  }
+  .details {
+    max-width: 720px;
+    margin-top: 16px;
+  }
+  .related {
+    margin: 32px 16px 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+</style>

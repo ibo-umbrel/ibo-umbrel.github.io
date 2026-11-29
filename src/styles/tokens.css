@@ -1,0 +1,154 @@
+/*
+ * Theme tokens, taken from Discord's current (2025+) desktop client CSS.
+ *
+ *   Dark  = Discord's "Dark" theme   (`.theme-darker` in their stylesheet)
+ *   Light = Discord's "Light" theme  (`.theme-light`)
+ *
+ * The top block uses Discord's own token names so it is easy to re-sync with
+ * their client later. The bottom block maps them to the short semantic names
+ * our components use. Change the look here, never in components.
+ *
+ * Theme choice: follows the OS by default; the toggle in the title bar sets
+ * <html data-theme="dark|light"> to override it.
+ */
+
+/* ---------- Dark (default) ---------- */
+:root {
+  color-scheme: dark;
+
+  --background-base-lowest: #121214;   /* app frame, rail, sidebar, title bar */
+  --background-base-lower: #1a1a1e;    /* chat area */
+  --background-base-low: #202024;      /* user panel, inputs */
+  --background-surface-high: #242429;  /* cards, embeds */
+  --background-surface-higher: #28282d;
+  --background-surface-highest: #2c2d32; /* popouts */
+  --background-mod-subtle: rgb(151 151 159 / 0.12);
+  --background-mod-normal: rgb(151 151 159 / 0.16);
+  --background-mod-strong: rgb(151 151 159 / 0.2);
+  --background-scrim: rgb(0 0 0 / 0.72);
+
+  --border-subtle: rgb(151 151 159 / 0.12);
+  --border-normal: rgb(151 151 159 / 0.2);
+  --border-strong: rgb(151 151 159 / 0.44);
+
+  --text-strong: #fbfbfb;
+  --text-default: #efeff1;
+  --text-subtle: #abacb2;
+  --text-muted: #96979e;
+  --text-link: #4d96ee;
+  --text-brand: #798df9;
+  --channels-default: #81828a;
+
+  --brand-500: #5865f2;
+  --brand-560: #4654c0;
+  --status-online: #23a559;
+  --status-idle: #f0b132;
+  --status-dnd: #da373c;
+  --accent-pink: #eb459e;
+
+  --shadow-high: 0 12px 24px rgb(0 0 0 / 0.36);
+}
+
+/* ---------- Light ---------- */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --background-base-lowest: #f3f3f4;
+    --background-base-lower: #fbfbfb;
+    --background-base-low: #fbfbfb;
+    --background-surface-high: #ffffff;
+    --background-surface-higher: #ffffff;
+    --background-surface-highest: #ffffff;
+    --background-mod-subtle: rgb(151 151 159 / 0.12);
+    --background-mod-normal: rgb(151 151 159 / 0.16);
+    --background-mod-strong: rgb(151 151 159 / 0.24);
+    --background-scrim: rgb(0 0 0 / 0.52);
+    --border-subtle: rgb(151 151 159 / 0.28);
+    --border-normal: rgb(151 151 159 / 0.4);
+    --border-strong: rgb(151 151 159 / 0.52);
+    --text-strong: #28282d;
+    --text-default: #2e2e34;
+    --text-subtle: #595a63;
+    --text-muted: #6c6d76;
+    --text-link: #006dd4;
+    --text-brand: #525fe0;
+    --channels-default: #66676f;
+    --status-online: #24934e;
+    --shadow-high: 0 12px 24px rgb(0 0 0 / 0.12);
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background-base-lowest: #f3f3f4;
+  --background-base-lower: #fbfbfb;
+  --background-base-low: #fbfbfb;
+  --background-surface-high: #ffffff;
+  --background-surface-higher: #ffffff;
+  --background-surface-highest: #ffffff;
+  --background-mod-subtle: rgb(151 151 159 / 0.12);
+  --background-mod-normal: rgb(151 151 159 / 0.16);
+  --background-mod-strong: rgb(151 151 159 / 0.24);
+  --background-scrim: rgb(0 0 0 / 0.52);
+  --border-subtle: rgb(151 151 159 / 0.28);
+  --border-normal: rgb(151 151 159 / 0.4);
+  --border-strong: rgb(151 151 159 / 0.52);
+  --text-strong: #28282d;
+  --text-default: #2e2e34;
+  --text-subtle: #595a63;
+  --text-muted: #6c6d76;
+  --text-link: #006dd4;
+  --text-brand: #525fe0;
+  --channels-default: #66676f;
+  --status-online: #24934e;
+  --shadow-high: 0 12px 24px rgb(0 0 0 / 0.12);
+}
+
+/* ---------- Semantic aliases used by components ---------- */
+:root {
+  --bg-frame: var(--background-base-lowest);
+  --bg-rail: var(--background-base-lowest);
+  --bg-sidebar: var(--background-base-lowest);
+  --bg-main: var(--background-base-lower);
+  --bg-panel: var(--background-base-low);
+  --bg-embed: var(--background-surface-high);
+  --bg-floating: var(--background-surface-highest);
+  --bg-input: var(--background-base-low);
+  --bg-code: var(--background-surface-high);
+  --bg-hover: var(--background-mod-subtle);
+  --bg-active: var(--background-mod-strong);
+  --bg-message-hover: var(--background-mod-subtle);
+
+  --text-normal: var(--text-default);
+  --text-header: var(--text-strong);
+  --text-faint: var(--channels-default);
+  --channel-icon: var(--channels-default);
+  --name-color: var(--text-strong);
+
+  --blurple: var(--brand-500);
+  --blurple-hover: var(--brand-560);
+  --green: var(--status-online);
+  --yellow: var(--status-idle);
+  --red: var(--status-dnd);
+  --fuchsia: var(--accent-pink);
+
+  --border: var(--border-normal);
+  --divider: var(--border-subtle);
+  --shadow: var(--shadow-high);
+
+  /* Discord radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius: var(--radius-sm);
+
+  /* Layout */
+  --titlebar-h: 36px;
+  --rail-w: 72px;
+  --sidebar-w: 260px;
+  --members-w: 264px;
+  --header-h: 48px;
+
+  --font: 'gg sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: Consolas, 'Andale Mono WT', 'Andale Mono', 'Lucida Console', Monaco, 'Courier New', monospace;
+}

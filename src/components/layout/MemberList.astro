@@ -1,0 +1,101 @@
+---
+/** Right-hand "member list": me (online) + every social as a "member". Desktop only. */
+import Avatar from '@/components/ui/Avatar.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getProfile, getSocials } from '@/lib/content';
+
+const profile = await getProfile();
+const socials = await getSocials();
+---
+<aside class="members scroll" aria-label="Find me elsewhere">
+  <h2>Online — 1</h2>
+  <a class="member" href="/resume">
+    <Avatar size={32} status="online" ring="var(--bg-main)" />
+    <span class="info">
+      <span class="name owner">{profile.handle} <span title="Server owner">👑</span></span>
+      <small>{profile.bio}</small>
+    </span>
+  </a>
+
+  <h2>Links — {socials.length}</h2>
+  {
+    socials.map((s) => (
+      <a class="member" href={s.data.url} target="_blank" rel="me noopener">
+        <span class={`brand ${s.data.icon}`}>
+          <Icon name={s.data.icon} size={18} />
+        </span>
+        <span class="info">
+          <span class="name">{s.data.label}</span>
+          <small>{s.data.handle}</small>
+        </span>
+      </a>
+    ))
+  }
+</aside>
+
+<style>
+  .members {
+    grid-area: members;
+    background: var(--bg-main);
+    border-top: 1px solid var(--border-subtle);
+    border-left: 1px solid var(--border-subtle);
+    padding: 8px 8px 20px;
+  }
+  h2 {
+    margin: 16px 8px 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--channels-default);
+  }
+  .member {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+  }
+  .member:hover {
+    background: var(--bg-hover);
+    text-decoration: none;
+  }
+  .member:hover .name {
+    color: var(--text-header);
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .name {
+    color: var(--text-normal);
+    font-weight: 500;
+  }
+  .owner {
+    color: var(--text-strong);
+  }
+  small {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--text-faint);
+  }
+  .github { background: #24292f; }
+  .youtube { background: #ff0033; }
+  .x { background: #000; }
+  .instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+  .telegram { background: #229ed9; }
+  .discord { background: var(--blurple); }
+  .patreon { background: #f96854; }
+</style>

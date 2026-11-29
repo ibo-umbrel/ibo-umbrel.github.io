@@ -1,0 +1,31 @@
+# Validate content + types and make sure the site builds, on every PR.
+# Content schemas live in src/content.config.ts, so a bad frontmatter field fails here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type & content check
+        run: pnpm check
+      - name: Build
+        run: pnpm build

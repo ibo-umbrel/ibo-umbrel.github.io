@@ -1,0 +1,102 @@
+---
+/**
+ * A chat message: avatar, author line, timestamp, content (slot).
+ * `compact` renders a follow-up message without avatar/author, like Discord groups.
+ */
+import Avatar from './Avatar.astro';
+import { getProfile, formatDate } from '@/lib/content';
+
+interface Props {
+  date?: Date;
+  compact?: boolean;
+  /** Small tag after the name, e.g. "PINNED" or "BOT". */
+  badge?: string;
+  author?: string;
+  as?: 'article' | 'div' | 'li';
+  /** Load the avatar eagerly (use for messages visible on first load). */
+  eager?: boolean;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { date, compact = false, badge, author, as: Tag = 'div', eager = false, ...rest } = Astro.props;
+const profile = await getProfile();
+const name = author ?? profile.handle;
+---
+<Tag class:list={['message', { compact }]} {...rest}>
+  {
+    compact ? (
+      <span class="gutter" aria-hidden="true" />
+    ) : (
+      <Avatar size={40} eager={eager} />
+    )
+  }
+  <div class="body">
+    {
+      !compact && (
+        <div class="meta">
+          <span class="author">{name}</span>
+          {badge && <span class="badge">{badge}</span>}
+          {date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .message {
+    display: flex;
+    gap: 16px;
+    padding: 4px 48px 4px 16px;
+    margin-top: 16px;
+  }
+  .message:hover {
+    background: var(--bg-message-hover);
+  }
+  .compact {
+    margin-top: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .gutter {
+    width: 40px;
+    flex: none;
+  }
+  .body {
+    min-width: 0;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    line-height: 1.375;
+  }
+  .author {
+    font-weight: 500;
+    color: var(--name-color);
+  }
+  .badge {
+    align-self: center;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--blurple);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+    text-transform: uppercase;
+  }
+  time {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  @media (max-width: 599px) {
+    .message {
+      padding-right: 12px;
+      gap: 12px;
+    }
+  }
+</style>

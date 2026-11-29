@@ -1,0 +1,14 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import ProjectList from '@/components/ui/ProjectList.astro';
+import { getProjects } from '@/lib/content';
+
+const projects = await getProjects();
+---
+<AppLayout title="Projects" channel="all-projects" topic="Everything I've built: open source, packages and personal projects">
+  <ChannelIntro channel="all-projects">
+    {projects.length} projects across open source, published packages and personal work.
+  </ChannelIntro>
+  <ProjectList projects={projects} grouped />
+</AppLayout>

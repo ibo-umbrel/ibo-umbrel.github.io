@@ -1,0 +1,80 @@
+# Build and deploy the site to GitHub Pages on every push to main,
+# then cross-post any posts that were added in that push.
+#
+# One-time setup: repo Settings > Pages > Source = "GitHub Actions".
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy mid-way; queue the next one instead.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install, build, and upload site
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Posts added in this push go out to every configured platform.
+  crosspost:
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Find new posts
+        id: new
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          # First push to a branch has no "before" commit; nothing to compare against.
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "ids=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          ids=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'src/content/posts/*.md' 'src/content/posts/*.mdx' \
+            | sed -E 's#^src/content/posts/##; s#\.mdx?$##' | tr '\n' ' ')
+          echo "New posts: ${ids:-none}"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.new.outputs.ids != ''
+        with:
+          node-version: 24
+      - name: Cross-post
+        if: steps.new.outputs.ids != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://ibo-umbrel.github.io' }}
+          POST_IDS: ${{ steps.new.outputs.ids }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: node scripts/crosspost/index.mjs --live $POST_IDS

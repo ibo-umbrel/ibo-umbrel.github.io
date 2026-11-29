@@ -1,0 +1,111 @@
+---
+/** A project rendered as a Discord rich embed with link buttons. */
+import Icon from './Icon.astro';
+import { iconForUrl, PROJECT_KINDS, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { name, tagline, type, emoji, status, stack, links, kind } = project.data;
+
+const accent: Record<string, string> = {
+  'open-source': 'var(--green)',
+  package: 'var(--fuchsia)',
+  personal: 'var(--blurple)',
+};
+---
+<div class="embed-wrap">
+  <article class="embed" style={`--accent:${accent[kind]}`}>
+    <p class="provider">{PROJECT_KINDS[kind].label} · {type}{status !== 'active' && ` · ${status}`}</p>
+    <h3 class="title">
+      <a href={`/projects/${project.id}`}><span aria-hidden="true">{emoji}</span> {name}</a>
+    </h3>
+    <p class="desc">{tagline}</p>
+    {
+      stack.length > 0 && (
+        <div class="field">
+          <span class="field-name">Stack</span>
+          <span class="field-value">{stack.join(' · ')}</span>
+        </div>
+      )
+    }
+  </article>
+  {
+    links.length > 0 && (
+      <div class="buttons">
+        {links.map((l) => (
+          <a class="btn" href={l.url} target="_blank" rel="noopener">
+            <Icon name={iconForUrl(l.url)} size={16} />
+            {l.label}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .embed-wrap {
+    max-width: 520px;
+    margin-top: 6px;
+  }
+  .embed {
+    display: grid;
+    gap: 8px;
+    padding: 12px 16px 16px 12px;
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--bg-embed);
+  }
+  .provider {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .title a {
+    color: var(--text-link);
+  }
+  .desc {
+    margin: 0;
+    font-size: 14px;
+  }
+  .field {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .field-name {
+    font-weight: 600;
+    color: var(--text-header);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 2px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--background-mod-normal);
+    color: var(--text-strong);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.15s ease;
+  }
+  .btn:hover {
+    background: var(--background-mod-strong);
+    text-decoration: none;
+  }
+</style>

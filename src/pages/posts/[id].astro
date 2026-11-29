@@ -1,0 +1,76 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, getEntries } from 'astro:content';
+import AppLayout from '@/layouts/AppLayout.astro';
+import Message from '@/components/ui/Message.astro';
+import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
+import { formatLongDate, getPosts, readingTime, type Post } from '@/lib/content';
+
+export const getStaticPaths = (async () =>
+  (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const { title, description, date, updated, tags, projects } = post.data;
+const related = await getEntries(projects);
+---
+<AppLayout title={title} description={description} channel="posts" topic={title} ogType="article" publishedTime={date}>
+  <nav class="crumbs"><a href="/posts">← #posts</a></nav>
+  <Message eager as="article" date={date} badge={post.data.draft ? 'Draft' : undefined}>
+    <header class="head">
+      <h2>{title}</h2>
+      <p class="sub">
+        {formatLongDate(date)} · {readingTime(post.body)} min read
+        {updated && <> · updated {formatLongDate(updated)}</>}
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+    {related.length > 0 && <div class="projects">{related.map((p) => <ProjectEmbed project={p} />)}</div>}
+    {
+      tags.length > 0 && (
+        <div class="tags">
+          {tags.map((t) => (
+            <a href={`/posts?tag=${encodeURIComponent(t)}`}>#{t}</a>
+          ))}
+        </div>
+      )
+    }
+  </Message>
+  <div class="end"></div>
+</AppLayout>
+
+<style>
+  .crumbs {
+    padding: 16px 16px 0;
+    font-size: 14px;
+  }
+  .head h2 {
+    margin: 4px 0 2px;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--text-header);
+  }
+  .sub {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .prose {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .projects {
+    margin-top: 16px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .end {
+    height: 48px;
+  }
+</style>

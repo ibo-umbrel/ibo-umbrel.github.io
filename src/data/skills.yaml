@@ -1,0 +1,36 @@
+# Each key becomes a "role" group on the resume and profile.
+languages:
+  label: Languages
+  emoji: 💬
+  items: [JavaScript, TypeScript, Java, Python]
+  order: 1
+web:
+  label: Web
+  emoji: 🌐
+  items: [React, Vite, Next.js, Astro, CSS]
+  order: 2
+mobile:
+  label: Mobile
+  emoji: 📱
+  items: [React Native, Expo]
+  order: 3
+backend:
+  label: REST APIs
+  emoji: 🛠️
+  items: [Node.js, Express.js, Spring Boot, FastAPI]
+  order: 4
+desktop:
+  label: Desktop
+  emoji: 🖥️
+  items: [Tauri]
+  order: 5
+databases:
+  label: Databases
+  emoji: 🗄️
+  items: [Supabase, Firebase, PostgreSQL]
+  order: 6
+gamedev:
+  label: Game Dev
+  emoji: 🎮
+  items: [Unity, Unreal Engine, Blender]
+  order: 7

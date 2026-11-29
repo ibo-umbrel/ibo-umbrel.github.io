@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import ProjectList from '@/components/ui/ProjectList.astro';
+import { getProjects, PROJECT_KINDS, type ProjectKind } from '@/lib/content';
+
+export const getStaticPaths = (() =>
+  (Object.keys(PROJECT_KINDS) as ProjectKind[]).map((kind) => ({ params: { kind } }))) satisfies GetStaticPaths;
+
+const kind = Astro.params.kind as ProjectKind;
+const meta = PROJECT_KINDS[kind];
+const projects = await getProjects(kind);
+---
+<AppLayout title={meta.label} channel={meta.channel} topic={meta.topic}>
+  <ChannelIntro channel={meta.channel}>{meta.topic}.</ChannelIntro>
+  <ProjectList projects={projects} />
+</AppLayout>

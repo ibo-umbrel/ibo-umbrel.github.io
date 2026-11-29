@@ -1,0 +1,83 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import PostMessage from '@/components/ui/PostMessage.astro';
+import PostSearch from '@/components/react/PostSearch';
+import { getAllTags, getPosts } from '@/lib/content';
+
+const posts = await getPosts();
+const tags = getAllTags(posts);
+---
+<AppLayout title="Posts" channel="posts" topic="Everything I write starts here, then goes out to every platform">
+  <ChannelIntro channel="posts">
+    Everything I post starts here first, then gets shared to Telegram, Discord, X and more.
+    Subscribe via <a href="/rss.xml">RSS</a>.
+  </ChannelIntro>
+  <div class="search"><PostSearch client:idle tags={tags} total={posts.length} /></div>
+  {posts.map((post, i) => <PostMessage post={post} eager={i < 2} />)}
+  <div class="end"></div>
+</AppLayout>
+
+<style>
+  .search {
+    padding: 8px 16px;
+  }
+  .end {
+    height: 32px;
+  }
+  .search :global(.post-search) {
+    display: grid;
+    gap: 10px;
+  }
+  .search :global(.search-box) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 360px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+  }
+  .search :global(input) {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--text-normal);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  .search :global(.tag-row) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .search :global(.tag-chip) {
+    padding: 2px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--background-mod-subtle);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .search :global(.tag-chip:hover) {
+    color: var(--text-normal);
+  }
+  .search :global(.tag-chip[aria-pressed='true']) {
+    border-color: var(--blurple);
+    background: color-mix(in srgb, var(--blurple) 15%, transparent);
+    color: var(--text-header);
+  }
+  .search :global(.result-count) {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>

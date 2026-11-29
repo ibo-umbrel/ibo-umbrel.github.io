@@ -1,0 +1,135 @@
+@import './tokens.css';
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--text-normal);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.375;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blurple);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Thin Discord-ish scrollbars */
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Rendered Markdown (posts, project details) */
+.prose {
+  overflow-wrap: anywhere;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h1,
+.prose h2,
+.prose h3 {
+  color: var(--text-header);
+  line-height: 1.25;
+  margin: 1.4em 0 0.5em;
+}
+.prose h1 { font-size: 1.5rem; }
+.prose h2 { font-size: 1.25rem; }
+.prose h3 { font-size: 1rem; }
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 0.9em;
+}
+.prose li + li {
+  margin-top: 0.25em;
+}
+.prose strong {
+  color: var(--text-header);
+}
+.prose :not(pre) > code {
+  background: var(--bg-code);
+  border-radius: var(--radius-sm);
+  padding: 0.15em 0.3em;
+}
+.prose pre {
+  background: var(--bg-code) !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.75em;
+  overflow-x: auto;
+}
+.prose blockquote {
+  margin: 0 0 0.9em;
+  padding: 0 0 0 12px;
+  border-left: 4px solid var(--divider);
+}
+.prose img {
+  border-radius: var(--radius);
+  height: auto;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--divider);
+  margin: 1.5em 0;
+}
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--divider);
+  padding: 6px 10px;
+}

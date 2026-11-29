@@ -1,0 +1,72 @@
+/**
+ * Query helpers. Pages should go through these instead of calling getCollection
+ * directly, so sorting / draft filtering rules live in one place.
+ */
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+
+export type Post = CollectionEntry<'posts'>;
+export type Project = CollectionEntry<'projects'>;
+export type ProjectKind = Project['data']['kind'];
+
+export const PROJECT_KINDS: Record<ProjectKind, { label: string; channel: string; topic: string }> = {
+  'open-source': { label: 'Open Source', channel: 'open-source', topic: 'Open source projects I build and maintain' },
+  package: { label: 'Packages', channel: 'packages', topic: 'Packages I published to registries like npm' },
+  personal: { label: 'Personal', channel: 'personal-projects', topic: 'Products, bots, games and experiments' },
+};
+
+/** Published posts, newest first. Drafts are visible in `astro dev` only. */
+export async function getPosts(): Promise<Post[]> {
+  const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+export async function getProjects(kind?: ProjectKind): Promise<Project[]> {
+  const projects = await getCollection('projects', ({ data }) => !kind || data.kind === kind);
+  return projects.sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+}
+
+export async function getProfile() {
+  const entry = await getEntry('profile', 'me');
+  if (!entry) throw new Error('src/data/profile.yaml must define a `me` entry');
+  return entry.data;
+}
+
+export async function getSocials() {
+  return (await getCollection('socials')).sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getSkills() {
+  return (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getExperience() {
+  return (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+}
+
+export function getAllTags(posts: Post[]): string[] {
+  return [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+}
+
+const shortFmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+const longFmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/** Discord-style short date: 30/11/2026 */
+export const formatDate = (d: Date) => shortFmt.format(d);
+export const formatLongDate = (d: Date) => longFmt.format(d);
+
+/** Rough reading time in minutes. */
+export function readingTime(body = ''): number {
+  return Math.max(1, Math.round(body.split(/\s+/).length / 220));
+}
+
+/** Pick an icon name for a link based on its host. */
+export function iconForUrl(url: string): string {
+  const host = new URL(url).hostname;
+  if (host.includes('github.com')) return 'github';
+  if (host.includes('npmjs.com')) return 'npm';
+  if (host === 't.me') return 'telegram';
+  if (host.includes('youtube.com')) return 'youtube';
+  if (host.includes('discord')) return 'discord';
+  if (host === 'x.com' || host.includes('twitter.com')) return 'x';
+  return 'external';
+}

@@ -1,0 +1,17 @@
+umbrella-labs:
+  title: Founder & Full-Stack Developer
+  org: Umbrella Labs
+  url: https://umbrella.com.uz/
+  start: "2023" # estimated from "3 years building" — adjust
+  summary: >-
+    Freelance product development agency. Web, mobile, backend, browser extension and
+    Telegram automation products for clients.
+  kind: work
+  order: 1
+millat-umidi:
+  title: Student
+  org: Millat Umidi University
+  url: https://millatumidi.uz/
+  summary: University studies alongside building products.
+  kind: education
+  order: 2

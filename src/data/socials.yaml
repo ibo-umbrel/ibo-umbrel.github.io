@@ -1,0 +1,43 @@
+# Add a platform: copy a block, give it a unique key. `icon` must exist in src/components/ui/Icon.astro.
+github:
+  label: GitHub
+  handle: ibo-umbrel
+  url: https://github.com/ibo-umbrel
+  icon: github
+  order: 1
+youtube:
+  label: YouTube
+  handle: "@IBO-Umbrel"
+  url: https://www.youtube.com/@IBO-Umbrel
+  icon: youtube
+  order: 2
+x:
+  label: X
+  handle: "@IBO_Umbrel"
+  url: https://x.com/IBO_Umbrel
+  icon: x
+  order: 3
+instagram:
+  label: Instagram
+  handle: "@ibo_umbrel"
+  url: https://www.instagram.com/ibo_umbrel/
+  icon: instagram
+  order: 4
+telegram:
+  label: Telegram
+  handle: "@IboUmbrel"
+  url: https://t.me/IboUmbrel
+  icon: telegram
+  order: 5
+discord:
+  label: Discord
+  handle: Community server
+  url: https://discord.gg/CUwsEqYxcX
+  icon: discord
+  order: 6
+patreon:
+  label: Patreon
+  handle: IBO_Umbrel
+  url: https://www.patreon.com/c/IBO_Umbrel
+  icon: patreon
+  order: 7

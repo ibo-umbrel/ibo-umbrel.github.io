@@ -1,0 +1,65 @@
+---
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import Message from '@/components/ui/Message.astro';
+import ProfileCard from '@/components/ui/ProfileCard.astro';
+import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
+import PostMessage from '@/components/ui/PostMessage.astro';
+import Attachments from '@/components/ui/Attachments.astro';
+import { getPosts, getProfile, getProjects } from '@/lib/content';
+
+const profile = await getProfile();
+const featured = (await getProjects()).filter((p) => p.data.featured);
+const posts = await getPosts();
+const latest = [...posts.filter((p) => p.data.pinned), ...posts.filter((p) => !p.data.pinned)].slice(0, 3);
+---
+<AppLayout channel="welcome" topic={profile.bio}>
+  <ChannelIntro channel="welcome" title={`Hey, I'm ${profile.handle} 👋`}>
+    {profile.role}. Grab a channel on the left, or start right here.
+  </ChannelIntro>
+
+  <Message eager>
+    <div class="prose">
+      <p>
+        Welcome to my corner of the internet. This is where my projects, resume and posts live. I specialize in{' '}
+        <strong>{profile.specialties.join(', ')}</strong>.
+      </p>
+    </div>
+    <div class="card"><ProfileCard eager /></div>
+  </Message>
+
+  {
+    profile.photos.length > 0 && (
+      <Message compact>
+        <p class="lead">Oh, and this is me 📸</p>
+        <Attachments photos={profile.photos} />
+      </Message>
+    )
+  }
+
+  <Message badge="Featured">
+    <p class="lead">Things I'm proud of — see <a href="/projects">#all-projects</a> for the rest.</p>
+    {featured.map((p) => <ProjectEmbed project={p} />)}
+  </Message>
+
+  {latest.map((post) => <PostMessage post={post} />)}
+  <div class="more"><a href="/posts">View all posts in #posts →</a></div>
+</AppLayout>
+
+<style>
+  .card {
+    margin-top: 12px;
+  }
+  .lead {
+    margin: 0;
+  }
+  .more {
+    padding: 16px 16px 32px 72px;
+    font-size: 14px;
+  }
+  @media (max-width: 599px) {
+    .more {
+      padding-left: 16px;
+    }
+  }
+</style>

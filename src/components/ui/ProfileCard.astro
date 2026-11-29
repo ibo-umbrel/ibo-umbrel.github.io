@@ -1,0 +1,223 @@
+---
+/** Discord user profile card: photo banner, avatar, name, about me, roles, connections. */
+import { Image } from 'astro:assets';
+import Avatar from './Avatar.astro';
+import Icon from './Icon.astro';
+import CopyButton from '@/components/react/CopyButton';
+import { getProfile, getSocials } from '@/lib/content';
+
+interface Props {
+  /** Load banner and avatar eagerly (card is visible on first load). */
+  eager?: boolean;
+}
+const { eager = false } = Astro.props;
+const profile = await getProfile();
+const socials = await getSocials();
+---
+<article class="card">
+  <div class="banner" aria-hidden="true">
+    {
+      profile.banner && (
+        <Image src={profile.banner} alt="" widths={[400, 600, 843]} sizes="(max-width: 640px) 100vw, 600px" loading={eager ? 'eager' : 'lazy'} />
+      )
+    }
+  </div>
+  <div class="avatar-wrap">
+    <Avatar size={80} status="online" ring="var(--background-surface-highest)" eager={eager} />
+  </div>
+  <div class="inner">
+    <h2 class="name">{profile.handle}</h2>
+    <p class="handle">{profile.name} · {profile.role}</p>
+    <p class="bio">{profile.bio}</p>
+
+    <section>
+      <h3>About me</h3>
+      <p class="about">{profile.about}</p>
+    </section>
+
+    <section>
+      <h3>Specializes in</h3>
+      <ul class="roles">
+        {profile.specialties.map((s) => <li><span class="dot" />{s}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h3>Connections</h3>
+      <ul class="connections">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.data.url} target="_blank" rel="me noopener">
+                <Icon name={s.data.icon} size={20} />
+                <span>{s.data.handle}</span>
+                <Icon name="external" size={14} class="ext" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="actions">
+      <a class="primary" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> Message me</a>
+      <CopyButton client:idle value={profile.email} label="Copy email" text="Copy email" className="secondary" />
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    max-width: 600px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--background-surface-highest);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .banner {
+    height: 200px;
+    background: linear-gradient(120deg, var(--blurple), var(--fuchsia));
+  }
+  .banner :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+  }
+  .avatar-wrap {
+    margin: -46px 0 0 16px;
+    width: max-content;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--background-surface-highest);
+  }
+  .inner {
+    padding: 8px 16px 16px;
+  }
+  .name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+  .handle {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--text-subtle);
+  }
+  .bio {
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+  section {
+    margin-top: 16px;
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-subtle);
+  }
+  .about {
+    margin: 0;
+    font-size: 14px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .roles li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    background: var(--background-mod-subtle);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blurple);
+  }
+  .roles li:nth-child(4n + 2) .dot { background: var(--green); }
+  .roles li:nth-child(4n + 3) .dot { background: var(--fuchsia); }
+  .roles li:nth-child(4n + 4) .dot { background: var(--yellow); }
+  .connections {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .connections a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--background-mod-subtle);
+    color: var(--text-strong);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .connections a span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .connections a:hover {
+    background: var(--background-mod-normal);
+    text-decoration: none;
+  }
+  .connections :global(.ext) {
+    color: var(--text-muted);
+    flex: none;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .primary,
+  .actions :global(.secondary) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 2px 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .primary {
+    background: var(--blurple);
+    color: #fff;
+  }
+  .primary:hover {
+    background: var(--blurple-hover);
+    text-decoration: none;
+  }
+  .actions :global(.secondary) {
+    background: var(--background-mod-normal);
+    color: var(--text-strong);
+  }
+  .actions :global(.secondary:hover) {
+    background: var(--background-mod-strong);
+  }
+</style>
