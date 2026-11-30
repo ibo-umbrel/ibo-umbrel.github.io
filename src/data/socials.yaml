@@ -41,3 +41,9 @@ patreon:
   url: https://www.patreon.com/c/IBO_Umbrel
   icon: patreon
   order: 7
+itch:
+  label: itch.io
+  handle: iboumbrel
+  url: https://iboumbrel.itch.io/
+  icon: itch
+  order: 8
