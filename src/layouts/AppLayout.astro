@@ -17,6 +17,7 @@ import MemberList from '@/components/layout/MemberList.astro';
 import Icon from '@/components/ui/Icon.astro';
 import DrawerToggle from '@/components/react/DrawerToggle';
 import ThemeToggle from '@/components/react/ThemeToggle';
+import { ClientRouter } from 'astro:transitions';
 import { SITE } from '@/config/navigation';
 import { getProfile } from '@/lib/content';
 
@@ -79,13 +80,22 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@IBO_Umbrel" />
 
-    <!-- Apply the saved theme before first paint (no flash). -->
+    <!-- Apply the saved theme before first paint (no flash), and again after each
+         client-side navigation, since the router swaps <html> attributes. -->
     <script is:inline>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-      } catch {}
+      (() => {
+        const applyTheme = (doc) => {
+          try {
+            const t = localStorage.getItem('theme');
+            if (t === 'dark' || t === 'light') doc.documentElement.dataset.theme = t;
+          } catch {}
+        };
+        applyTheme(document);
+        document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument));
+      })();
     </script>
+    <!-- Client-side navigation: swaps only the page content instead of a full reload. -->
+    <ClientRouter />
   </head>
   <body>
     <div class="app">
@@ -93,7 +103,7 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
         <span class="titlebar-side"></span>
         <span class="titlebar-title">{SITE.title}</span>
         <span class="titlebar-side right">
-          <ThemeToggle client:idle />
+          <ThemeToggle client:idle transition:persist />
         </span>
       </header>
 

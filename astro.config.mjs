@@ -9,5 +9,14 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://ibo-umbrel.github.io',
   integrations: [react(), mdx(), sitemap()],
-  prefetch: true,
+  // Fetch linked pages ahead of time so navigation feels instant.
+  // `viewport` grabs every link as it scrolls into view (hover alone was too late).
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
+  build: {
+    // Inline small CSS into the HTML so pages render without an extra request.
+    inlineStylesheets: 'auto',
+  },
 });
