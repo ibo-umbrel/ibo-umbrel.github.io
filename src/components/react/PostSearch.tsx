@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 /**
  * Client-side filter for the #posts channel. The posts themselves are
@@ -8,9 +8,11 @@ import { useEffect, useState } from 'react';
 interface Props {
   tags: string[];
   total: number;
+  /** Extra actions shown next to the search box (Astro slot content). */
+  children?: ReactNode;
 }
 
-export default function PostSearch({ tags, total }: Props) {
+export default function PostSearch({ tags, total, children }: Props) {
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
   const [visible, setVisible] = useState(total);
@@ -35,17 +37,20 @@ export default function PostSearch({ tags, total }: Props) {
 
   return (
     <div className="post-search">
-      <label className="search-box">
-        <span className="sr-only">Search posts</span>
-        <input type="search" placeholder="Search posts" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" />
-        </svg>
-      </label>
+      <div className="search-bar">
+        <label className="search-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" />
+          </svg>
+          <span className="sr-only">Search posts</span>
+          <input type="search" placeholder="Search posts..." value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        {children}
+      </div>
       <div className="tag-row" role="group" aria-label="Filter by tag">
         {tags.map((t) => (
           <button key={t} type="button" className="tag-chip" aria-pressed={tag === t} onClick={() => setTag(tag === t ? null : t)}>
-            #{t}
+            {t}
           </button>
         ))}
       </div>

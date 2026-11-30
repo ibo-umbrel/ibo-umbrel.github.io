@@ -5,6 +5,7 @@
  */
 import AppLayout from '@/layouts/AppLayout.astro';
 import Icon from '@/components/ui/Icon.astro';
+import LinkIcon from '@/components/ui/LinkIcon.astro';
 import { getExperience, getProfile, getProjects, getSkills, getSocials, PROJECT_KINDS } from '@/lib/content';
 
 const profile = await getProfile();
@@ -25,7 +26,7 @@ const site = Astro.site!.host;
         <li><Icon name="mail" size={16} /><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
         <li><Icon name="external" size={16} /><a href="/">{site}</a></li>
         {socials.filter((s) => ['github', 'telegram', 'x'].includes(s.id)).map((s) => (
-          <li><Icon name={s.data.icon} size={16} /><a href={s.data.url}>{s.data.url.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
+          <li><Icon name={s.data.icon} size={16} /><a href={s.data.url} target="_blank" rel="me noopener">{s.data.url.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
         ))}
       </ul>
     </header>
@@ -44,7 +45,7 @@ const site = Astro.site!.host;
             <div class="entry-head">
               <strong>{e.data.title}</strong>
               <span>
-                {e.data.url ? <a href={e.data.url}>{e.data.org}</a> : e.data.org}
+                {e.data.url ? <a href={e.data.url} target="_blank" rel="noopener">{e.data.org}</a> : e.data.org}
               </span>
               {e.data.start && <span class="when">{e.data.start} – {e.data.end}</span>}
             </div>
@@ -74,13 +75,18 @@ const site = Astro.site!.host;
         projects.map((p) => (
           <div class="entry">
             <div class="entry-head">
-              <strong><a href={`/projects/${p.id}`}>{p.data.name}</a></strong>
+              <strong class="project-name">
+                {p.data.links[0] && <LinkIcon url={p.data.links[0].url} size={18} />}
+                <a href={`/projects/${p.id}`}>{p.data.name}</a>
+              </strong>
               <span>{PROJECT_KINDS[p.data.kind].label} · {p.data.type}</span>
             </div>
             <p>{p.data.tagline}</p>
             {p.data.links.length > 0 && (
               <p class="links">
-                {p.data.links.map((l) => <a href={l.url}>{l.label}</a>)}
+                {p.data.links.map((l) => (
+                  <a href={l.url} target="_blank" rel="noopener"><LinkIcon url={l.url} size={14} />{l.label}</a>
+                ))}
               </p>
             )}
           </div>
@@ -167,10 +173,21 @@ const site = Astro.site!.host;
     margin: 4px 0 0;
     font-size: 15px;
   }
+  .project-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
   .links {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
     font-size: 14px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .skills {
     display: grid;

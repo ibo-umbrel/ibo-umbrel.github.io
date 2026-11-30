@@ -29,6 +29,8 @@ interface Props {
   channel: string;
   topic?: string;
   icon?: string;
+  /** Parent channel when this page is a thread, shown as "parent › channel". */
+  parent?: { name: string; href: string; icon: string };
   /** Open Graph type. */
   ogType?: 'website' | 'article' | 'profile';
   publishedTime?: Date;
@@ -44,6 +46,7 @@ const {
   channel,
   topic,
   icon = 'hash',
+  parent,
   ogType = 'website',
   publishedTime,
   showMembers = true,
@@ -121,6 +124,17 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
       <main class="channel">
         <header class="channel-header">
           <DrawerToggle client:media="(max-width: 899px)" />
+          {
+            parent && (
+              <>
+                <a class="parent" href={parent.href}>
+                  <Icon name={parent.icon} size={24} class="header-icon" />
+                  <span>{parent.name}</span>
+                </a>
+                <Icon name="chevron" size={16} class="crumb-sep" />
+              </>
+            )
+          }
           <Icon name={icon} size={24} class="header-icon" />
           <h1>{channel}</h1>
           {topic && <><span class="divider" aria-hidden="true" /><p class="topic">{topic}</p></>}
@@ -167,6 +181,16 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
   document.addEventListener('astro:after-swap', () => {
     const body = channelBody();
     if (body && restoreOnSwap) body.scrollTop = scrollPositions.get(pageKey(location)) ?? 0;
+  });
+
+  // Links that leave the site open in a new tab. Components set this themselves;
+  // this catches the ones written in Markdown posts and project write-ups.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]:not([target])').forEach((link) => {
+      if (link.host === location.host) return;
+      link.target = '_blank';
+      link.relList.add('noopener');
+    });
   });
 </script>
 
@@ -269,6 +293,26 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
     font-weight: 600;
     color: var(--text-strong);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .parent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .parent:hover {
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+  .channel-header :global(.crumb-sep) {
+    flex: none;
+    color: var(--text-muted);
+    transform: rotate(-90deg);
   }
   .divider {
     width: 1px;
@@ -397,7 +441,9 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
       color: var(--text-strong);
     }
     .topic,
-    .divider {
+    .divider,
+    .parent,
+    .channel-header :global(.crumb-sep) {
       display: none;
     }
   }

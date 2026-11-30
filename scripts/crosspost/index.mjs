@@ -64,8 +64,8 @@ async function main() {
       failures++;
       continue;
     }
-    if (post.crosspost?.enabled === false) {
-      log('- ⏭️ crosspost disabled in frontmatter');
+    if (!post.crosspost?.enabled) {
+      log('- ⏭️ crosspost not enabled in frontmatter');
       continue;
     }
     const allowed = post.crosspost?.platforms ?? ADAPTERS.map((a) => a.id);

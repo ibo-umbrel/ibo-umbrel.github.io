@@ -1,9 +1,34 @@
 ---
 /** Channel list. Structure comes from src/config/navigation.ts. */
 import Icon from '@/components/ui/Icon.astro';
-import { NAVIGATION, SITE, getActiveChannel } from '@/config/navigation';
+import { NAVIGATION, SITE, getActiveChannel, normalizePath, type Channel } from '@/config/navigation';
+import { getPosts } from '@/lib/content';
 
-const active = getActiveChannel(Astro.url.pathname);
+interface Thread {
+  name: string;
+  href: string;
+}
+
+/** Entries shown as threads under a channel, newest first. */
+async function getThreads(channel: Channel): Promise<Thread[]> {
+  if (!channel.threads) return [];
+  const posts = await getPosts();
+  return posts
+    .slice(0, channel.threads.limit)
+    .map((post) => ({ name: post.data.title, href: `/posts/${post.id}` }));
+}
+
+const channels = await Promise.all(
+  NAVIGATION.map(async (cat) => ({
+    ...cat,
+    channels: await Promise.all(cat.channels.map(async (ch) => ({ ...ch, threadList: await getThreads(ch) }))),
+  })),
+);
+
+const path = normalizePath(Astro.url.pathname);
+const activeThread = channels.flatMap((c) => c.channels).flatMap((ch) => ch.threadList).find((t) => t.href === path);
+// An open thread takes the highlight from its parent channel, like Discord.
+const activeHref = activeThread ? undefined : getActiveChannel(Astro.url.pathname)?.href;
 ---
 <aside class="sidebar" aria-label="Channels">
   <header class="server">
@@ -13,7 +38,7 @@ const active = getActiveChannel(Astro.url.pathname);
 
   <nav class="channels scroll">
     {
-      NAVIGATION.map((cat) => (
+      channels.map((cat) => (
         <section>
           <h2 class="category">
             {cat.label}
@@ -22,10 +47,27 @@ const active = getActiveChannel(Astro.url.pathname);
           <ul>
             {cat.channels.map((ch) => (
               <li>
-                <a href={ch.href} class="channel" aria-current={ch === active ? 'page' : undefined}>
+                <a
+                  href={ch.href}
+                  class="channel"
+                  aria-current={ch.href === activeHref ? 'page' : undefined}
+                  target={ch.newTab ? '_blank' : undefined}
+                  rel={ch.newTab ? 'noopener' : undefined}
+                >
                   <Icon name={ch.icon ?? 'hash'} size={20} class="ch-icon" />
                   <span>{ch.name}</span>
                 </a>
+                {ch.threadList.length > 0 && (
+                  <ul class="threads" aria-label={`Threads in ${ch.name}`}>
+                    {ch.threadList.map((t) => (
+                      <li>
+                        <a href={t.href} class="thread" aria-current={t === activeThread ? 'page' : undefined} title={t.name}>
+                          {t.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -36,15 +78,23 @@ const active = getActiveChannel(Astro.url.pathname);
 </aside>
 
 <script>
-  import { getActiveChannel } from '@/config/navigation';
+  import { getActiveChannel, normalizePath } from '@/config/navigation';
 
   // The sidebar persists across client-side navigations (transition:persist in AppLayout),
-  // so its server-rendered highlight goes stale; move it to the new page's channel.
+  // so its server-rendered highlight goes stale; move it to the new page's channel or thread.
   document.addEventListener('astro:after-swap', () => {
-    const active = getActiveChannel(location.pathname);
-    document.querySelectorAll<HTMLAnchorElement>('.sidebar a.channel').forEach((link) => {
-      if (link.getAttribute('href') === active?.href) link.setAttribute('aria-current', 'page');
+    const path = normalizePath(location.pathname);
+    const threads = document.querySelectorAll<HTMLAnchorElement>('.sidebar a.thread');
+    const activeThread = [...threads].find((link) => link.getAttribute('href') === path);
+    const activeHref = activeThread ? undefined : getActiveChannel(location.pathname)?.href;
+
+    const setCurrent = (link: HTMLAnchorElement, current: boolean) => {
+      if (current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
+    };
+    threads.forEach((link) => setCurrent(link, link === activeThread));
+    document.querySelectorAll<HTMLAnchorElement>('.sidebar a.channel').forEach((link) => {
+      setCurrent(link, link.getAttribute('href') === activeHref);
     });
   });
 </script>
@@ -123,8 +173,72 @@ const active = getActiveChannel(Astro.url.pathname);
     color: var(--text-default);
     text-decoration: none;
   }
-  .channel[aria-current='page'] {
+  .channel[aria-current='page'],
+  .thread[aria-current='page'] {
     background: var(--background-mod-normal);
     color: var(--text-strong);
+  }
+
+  /*
+   * Threads, joined to the channel like Discord: one continuous spine that starts
+   * under the channel icon, and a short rounded branch into each thread.
+   */
+  .threads {
+    --spine-width: 2px;
+    --spine-color: var(--thread-spine);
+    --branch-width: 10px;
+    --branch-radius: 8px;
+    /* Centre the spine under the 20px channel icon (8px channel padding + 10px). */
+    margin: 2px 0 0 calc(18px - var(--spine-width) / 2);
+  }
+  .threads li {
+    position: relative;
+    margin-top: 2px;
+    padding-left: var(--branch-width);
+  }
+  /* Branch: vertical run down to the row's middle, curving right into the thread. */
+  .threads li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: var(--branch-width);
+    height: calc(50% + 2px + var(--spine-width) / 2);
+    border-left: var(--spine-width) solid var(--spine-color);
+    border-bottom: var(--spine-width) solid var(--spine-color);
+    border-bottom-left-radius: var(--branch-radius);
+    box-sizing: border-box;
+  }
+  /* The first branch reaches up to the bottom of the channel icon (36px row, 20px icon). */
+  .threads li:first-child::before {
+    top: -10px;
+    height: calc(50% + 10px + var(--spine-width) / 2);
+  }
+  /* Spine continues past the branch to the next thread. */
+  .threads li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(50% - var(--branch-radius));
+    bottom: -2px;
+    border-left: var(--spine-width) solid var(--spine-color);
+  }
+  .thread {
+    display: block;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    color: var(--channels-default);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thread:hover {
+    background: var(--bg-hover);
+    color: var(--text-default);
+    text-decoration: none;
   }
 </style>

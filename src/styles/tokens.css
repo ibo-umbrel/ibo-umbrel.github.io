@@ -30,6 +30,7 @@
   --border-subtle: rgb(151 151 159 / 0.12);
   --border-normal: rgb(151 151 159 / 0.2);
   --border-strong: rgb(151 151 159 / 0.44);
+  --thread-spine: #4e4f56;            /* solid line joining threads to their channel */
 
   --text-strong: #fbfbfb;
   --text-default: #efeff1;
@@ -66,6 +67,7 @@
     --border-subtle: rgb(151 151 159 / 0.28);
     --border-normal: rgb(151 151 159 / 0.4);
     --border-strong: rgb(151 151 159 / 0.52);
+    --thread-spine: #c3c4c9;
     --text-strong: #28282d;
     --text-default: #2e2e34;
     --text-subtle: #595a63;
@@ -92,6 +94,7 @@
   --border-subtle: rgb(151 151 159 / 0.28);
   --border-normal: rgb(151 151 159 / 0.4);
   --border-strong: rgb(151 151 159 / 0.52);
+  --thread-spine: #c3c4c9;
   --text-strong: #28282d;
   --text-default: #2e2e34;
   --text-subtle: #595a63;

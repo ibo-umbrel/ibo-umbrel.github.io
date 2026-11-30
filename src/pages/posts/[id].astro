@@ -14,8 +14,8 @@ const { Content } = await render(post);
 const { title, description, date, updated, tags, projects } = post.data;
 const related = await getEntries(projects);
 ---
-<AppLayout title={title} description={description} channel="posts" topic={title} ogType="article" publishedTime={date}>
-  <nav class="crumbs"><a href="/posts">← #posts</a></nav>
+<AppLayout title={title} description={description} channel={title} icon="thread" parent={{ name: 'posts', href: '/posts', icon: 'forum' }} ogType="article" publishedTime={date}>
+  <nav class="crumbs"><a href="/posts">← Back to posts</a></nav>
   <Message eager as="article" date={date} badge={post.data.draft ? 'Draft' : undefined}>
     <header class="head">
       <h2>{title}</h2>

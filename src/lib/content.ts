@@ -3,6 +3,8 @@
  * directly, so sorting / draft filtering rules live in one place.
  */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { getLinkPreview } from './link-preview';
 
 export type Post = CollectionEntry<'posts'>;
 export type Project = CollectionEntry<'projects'>;
@@ -57,6 +59,21 @@ export const formatLongDate = (d: Date) => longFmt.format(d);
 /** Rough reading time in minutes. */
 export function readingTime(body = ''): number {
   return Math.max(1, Math.round(body.split(/\s+/).length / 220));
+}
+
+export interface ProjectPreview {
+  /** A local image (frontmatter `preview`) or a remote og:image URL. */
+  src: ImageMetadata | string;
+  /** Full-width image instead of a thumbnail. */
+  large: boolean;
+}
+
+/** The project's preview image: its `preview` field, else the first link that unfurls to one. */
+export async function getProjectPreview(project: Project): Promise<ProjectPreview | undefined> {
+  if (project.data.preview) return { src: project.data.preview, large: true };
+  const previews = await Promise.all(project.data.links.map((l) => getLinkPreview(l.url)));
+  const found = previews.find((p) => p.image);
+  return found?.image ? { src: found.image, large: found.large } : undefined;
 }
 
 /** Pick an icon name for a link based on its host. */

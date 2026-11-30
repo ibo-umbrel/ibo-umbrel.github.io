@@ -32,13 +32,13 @@ pnpm new:post "Work in progress" --draft
 Fill in `description` and `tags`, write Markdown (or `.mdx`), commit, push to `main`. That's it:
 
 1. **Deploy** workflow builds and publishes the site.
-2. Then it **cross-posts** every post *added* in that push to Telegram, Discord and X.
+2. Then it **cross-posts** every post *added* in that push with `crosspost.enabled: true` to Telegram, Discord and X.
 
 Frontmatter controls sharing:
 
 ```yaml
 crosspost:
-  enabled: true                   # false = site only
+  enabled: true                   # off by default (site only)
   platforms: [telegram, discord]  # default: all
   text: "Short custom text for social posts"
 ```

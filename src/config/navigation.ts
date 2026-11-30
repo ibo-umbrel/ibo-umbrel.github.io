@@ -5,9 +5,13 @@
 export interface Channel {
   name: string;
   href: string;
-  icon?: 'hash' | 'rss' | 'doc' | 'pin';
+  icon?: 'hash' | 'rss' | 'doc' | 'pin' | 'forum';
   /** Highlight this channel for any path starting with `href`. */
   matchPrefix?: boolean;
+  /** Open in a new tab (non-page resources like the RSS feed). */
+  newTab?: boolean;
+  /** List entries of a collection under this channel as Discord-style threads. */
+  threads?: { source: 'posts'; limit: number };
 }
 
 export interface Category {
@@ -43,8 +47,8 @@ export const NAVIGATION: Category[] = [
   {
     label: 'Blog',
     channels: [
-      { name: 'posts', href: '/posts', icon: 'hash', matchPrefix: true },
-      { name: 'rss-feed', href: '/rss.xml', icon: 'rss' },
+      { name: 'posts', href: '/posts', icon: 'forum', matchPrefix: true, threads: { source: 'posts', limit: 10 } },
+      { name: 'rss-feed', href: '/rss.xml', icon: 'rss', newTab: true },
     ],
   },
 ];
@@ -55,8 +59,13 @@ export const NAVIGATION: Category[] = [
  * Shared by the server render and the client-side sync after navigation.
  */
 export function getActiveChannel(pathname: string): Channel | undefined {
-  const path = pathname.replace(/\/$/, '') || '/';
+  const path = normalizePath(pathname);
   return NAVIGATION.flatMap((c) => c.channels)
     .filter((ch) => path === ch.href || (ch.matchPrefix && path.startsWith(ch.href + '/')))
     .sort((a, b) => b.href.length - a.href.length)[0];
+}
+
+/** Strip the trailing slash so /posts/x/ and /posts/x compare equal. */
+export function normalizePath(pathname: string): string {
+  return pathname.replace(/\/$/, '') || '/';
 }

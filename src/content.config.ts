@@ -32,18 +32,18 @@ const posts = defineCollection({
     projects: z.array(reference('projects')).default([]),
     crosspost: z
       .object({
-        enabled: z.boolean().default(true),
+        enabled: z.boolean().default(false),
         platforms: z.array(z.enum(PLATFORMS)).default([...PLATFORMS]),
         /** Override the generated short text (used for X and as the teaser elsewhere). */
         text: z.string().optional(),
       })
-      .default({ enabled: true, platforms: [...PLATFORMS] }),
+      .default({ enabled: false, platforms: [...PLATFORMS] }),
   }),
 });
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     name: z.string(),
     tagline: z.string(),
     /** Which channel the project shows up in. */
@@ -56,7 +56,13 @@ const projects = defineCollection({
     /** Lower comes first. */
     order: z.number().default(100),
     stack: z.array(z.string()).default([]),
+    /**
+     * Links are unfurled at build time like Discord does: the first one with an og:image
+     * becomes the preview, and links show their site's favicon.
+     */
     links: z.array(link).default([]),
+    /** Local screenshot (e.g. ../../assets/images/projects/foo.webp) that replaces the fetched preview. */
+    preview: image().optional(),
     started: z.coerce.date().optional(),
   }),
 });
