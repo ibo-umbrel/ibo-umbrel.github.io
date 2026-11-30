@@ -56,7 +56,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undefined;
 ---
 <!doctype html>
-<html lang="en" data-drawer="closed">
+<html lang="en" data-drawer="closed" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,8 +94,10 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
         document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument));
       })();
     </script>
-    <!-- Client-side navigation: swaps only the page content instead of a full reload. -->
-    <ClientRouter />
+    <!-- Client-side navigation: swaps only the page content instead of a full reload.
+         No animation anywhere (transition:animate="none" on <html>, swap fallback),
+         so switching channels is instant like Discord. -->
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <div class="app">
@@ -107,7 +109,9 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
         </span>
       </header>
 
-      <div class="nav drawer">
+      <!-- Kept alive across navigations (scroll position, hover, island state).
+           ServerRail and ChannelSidebar re-sync their highlight on astro:after-swap. -->
+      <div class="nav drawer" transition:persist="nav">
         <ServerRail />
         <ChannelSidebar />
         <UserPanel />
@@ -141,6 +145,30 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
     </div>
   </body>
 </html>
+
+<script>
+  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+  // The channel scrolls inside .channel-body, not the window, so the router's own
+  // scroll restoration does nothing. Remember each page's position and put it back
+  // on back/forward; new navigations start at the top.
+  const scrollPositions = new Map<string, number>();
+  let restoreOnSwap = false;
+
+  const pageKey = (url: URL | Location) => url.pathname + url.search;
+  const channelBody = () => document.querySelector<HTMLElement>('.channel-body');
+
+  document.addEventListener('astro:before-swap', (event) => {
+    const { from, navigationType } = event as TransitionBeforeSwapEvent;
+    scrollPositions.set(pageKey(from), channelBody()?.scrollTop ?? 0);
+    restoreOnSwap = navigationType === 'traverse';
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    const body = channelBody();
+    if (body && restoreOnSwap) body.scrollTop = scrollPositions.get(pageKey(location)) ?? 0;
+  });
+</script>
 
 <style>
   body {

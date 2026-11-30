@@ -46,6 +46,16 @@ const isHome = Astro.url.pathname === '/';
   }
 </nav>
 
+<script>
+  // The rail persists across client-side navigations, so keep the Home pill in sync.
+  document.addEventListener('astro:after-swap', () => {
+    const home = document.querySelector('.rail .home');
+    const isHome = (location.pathname.replace(/\/$/, '') || '/') === '/';
+    if (isHome) home?.setAttribute('aria-current', 'page');
+    else home?.removeAttribute('aria-current');
+  });
+</script>
+
 <style>
   .rail {
     display: flex;

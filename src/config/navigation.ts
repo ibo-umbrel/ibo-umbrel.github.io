@@ -48,3 +48,15 @@ export const NAVIGATION: Category[] = [
     ],
   },
 ];
+
+/**
+ * The channel to highlight for `pathname`. The most specific match wins, so
+ * /projects/kind/package highlights #packages, not #all-projects.
+ * Shared by the server render and the client-side sync after navigation.
+ */
+export function getActiveChannel(pathname: string): Channel | undefined {
+  const path = pathname.replace(/\/$/, '') || '/';
+  return NAVIGATION.flatMap((c) => c.channels)
+    .filter((ch) => path === ch.href || (ch.matchPrefix && path.startsWith(ch.href + '/')))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+}
