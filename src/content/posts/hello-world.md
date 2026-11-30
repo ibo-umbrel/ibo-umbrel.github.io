@@ -1,7 +1,7 @@
 ---
 title: Hello, world — this is my hub
 description: Everything I build and write now starts here, then goes out to every platform.
-date: 2026-11-30
+date: 2026-11-28
 tags: [meta, announcement]
 pinned: true
 crosspost:
