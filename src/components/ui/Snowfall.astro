@@ -1,0 +1,67 @@
+---
+/**
+ * Full-screen snowfall overlay. One fixed <canvas> above the page that ignores the
+ * mouse. The script is a deferred module, so it never blocks the first render.
+ *
+ *   <Snowfall />                       defaults from SNOWFALL_DEFAULTS
+ *   <Snowfall count={40} maxSpeed={50} />
+ *
+ * Mount it once in the layout with `transition:persist` so the flakes keep falling
+ * across client-side navigations. Flake color comes from `--snow` in tokens.css
+ * unless the `color` prop is set.
+ */
+import { SNOWFALL_DEFAULTS, type SnowfallOptions } from '@/lib/snowfall';
+
+type Props = Partial<SnowfallOptions> & Record<string, unknown>;
+
+// Snowfall options go to the script; anything else (e.g. the attribute that
+// `transition:persist` compiles to) goes onto the canvas itself.
+const options: Record<string, unknown> = {};
+const attributes: Record<string, unknown> = {};
+for (const [key, value] of Object.entries(Astro.props)) {
+  if (key in SNOWFALL_DEFAULTS) options[key] = value;
+  else attributes[key] = value;
+}
+---
+<canvas {...attributes} class="snowfall" data-snowfall={JSON.stringify(options)} aria-hidden="true"></canvas>
+
+<script>
+  import { startSnowfall, type SnowfallOptions } from '@/lib/snowfall';
+
+  const running = new Map<HTMLCanvasElement, () => void>();
+
+  // Runs on the first load and after every client-side navigation: starts canvases
+  // that are new on the page and stops any that were swapped out.
+  function syncSnowfall() {
+    for (const [canvas, stop] of running) {
+      if (canvas.isConnected) continue;
+      stop();
+      running.delete(canvas);
+    }
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-snowfall]').forEach((canvas) => {
+      if (running.has(canvas)) return;
+      let options: Partial<SnowfallOptions> = {};
+      try {
+        options = JSON.parse(canvas.dataset.snowfall || '{}');
+      } catch {
+        /* bad props: fall back to the defaults */
+      }
+      running.set(canvas, startSnowfall(canvas, options));
+    });
+  }
+
+  document.addEventListener('astro:page-load', syncSnowfall);
+</script>
+
+<style>
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    pointer-events: none;
+    color: var(--snow);
+    contain: strict;
+  }
+</style>

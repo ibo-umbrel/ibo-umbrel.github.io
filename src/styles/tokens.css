@@ -48,6 +48,8 @@
   --accent-pink: #eb459e;
 
   --shadow-high: 0 12px 24px rgb(0 0 0 / 0.36);
+
+  --snow: #ffffff;                    /* ours, not Discord's: Snowfall flake color */
 }
 
 /* ---------- Light ---------- */
@@ -77,6 +79,7 @@
     --channels-default: #66676f;
     --status-online: #24934e;
     --shadow-high: 0 12px 24px rgb(0 0 0 / 0.12);
+    --snow: #9fb0c8;
   }
 }
 :root[data-theme='light'] {
@@ -104,6 +107,7 @@
   --channels-default: #66676f;
   --status-online: #24934e;
   --shadow-high: 0 12px 24px rgb(0 0 0 / 0.12);
+  --snow: #9fb0c8;
 }
 
 /* ---------- Semantic aliases used by components ---------- */

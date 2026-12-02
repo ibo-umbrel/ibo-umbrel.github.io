@@ -15,6 +15,7 @@ import ChannelSidebar from '@/components/layout/ChannelSidebar.astro';
 import UserPanel from '@/components/layout/UserPanel.astro';
 import MemberList from '@/components/layout/MemberList.astro';
 import Icon from '@/components/ui/Icon.astro';
+import Snowfall from '@/components/ui/Snowfall.astro';
 import DrawerToggle from '@/components/react/DrawerToggle';
 import ThemeToggle from '@/components/react/ThemeToggle';
 import { ClientRouter } from 'astro:transitions';
@@ -157,6 +158,7 @@ const ogImage = profile.avatar ? new URL(profile.avatar.src, Astro.site) : undef
 
       {showMembers && <MemberList />}
     </div>
+    <Snowfall transition:persist="snowfall" />
   </body>
 </html>
 
