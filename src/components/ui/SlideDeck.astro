@@ -1,0 +1,439 @@
+---
+/**
+ * A slide deck from Markdown: the slot's HTML is cut into slides at every `---` (<hr>).
+ * Slides are laid out on a fixed 1280x720 stage that scales to fit, one at a time, with
+ * prev/next buttons, keyboard and swipe navigation, and a fullscreen "Present" mode.
+ *
+ * Without JavaScript every slide is shown, one under the other.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Accessible name of the deck. */
+  label: string;
+}
+const { label } = Astro.props;
+
+const titleSlide = Astro.slots.has('title') ? await Astro.slots.render('title') : '';
+const body = await Astro.slots.render('default');
+const slides = [titleSlide, ...body.split(/<hr\s*\/?>/i)].map((s) => s.trim()).filter(Boolean);
+---
+<section class="deck" data-deck aria-roledescription="slide deck" aria-label={label}>
+  <div class="stage" data-stage>
+    {
+      slides.map((html, i) => (
+        <section
+          class:list={['slide', { 'title-slide': i === 0 && titleSlide }]}
+          data-slide
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}`}
+        >
+          <div class="slide-content prose" data-fit set:html={html} />
+        </section>
+      ))
+    }
+    <button type="button" class="exit" data-exit aria-label="Exit presentation" title="Exit (Esc)">
+      <Icon name="close" size={22} />
+    </button>
+    <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="nav" data-prev aria-label="Previous slide" title="Previous (←)">
+      <Icon name="chevron" size={22} class="icon-prev" />
+    </button>
+    <span class="counter" aria-live="polite" data-counter>1 / {slides.length}</span>
+    <button type="button" class="nav" data-next aria-label="Next slide" title="Next (→ or Space)">
+      <Icon name="chevron" size={22} class="icon-next" />
+    </button>
+    <button type="button" class="present" data-present title="Present fullscreen (P)">
+      <Icon name="present" size={18} /> Present
+    </button>
+  </div>
+</section>
+
+<script>
+  /** Logical stage size; slides are designed at this size and scaled to fit. */
+  const STAGE_WIDTH = 1280;
+  const STAGE_HEIGHT = 720;
+
+  function initDeck(deck: HTMLElement, signal: AbortSignal) {
+    const stage = deck.querySelector<HTMLElement>('[data-stage]')!;
+    const slides = [...deck.querySelectorAll<HTMLElement>('[data-slide]')];
+    const counter = deck.querySelector<HTMLElement>('[data-counter]')!;
+    const progress = deck.querySelector<HTMLElement>('[data-progress]')!;
+    const prevButton = deck.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const nextButton = deck.querySelector<HTMLButtonElement>('[data-next]')!;
+    let current = 0;
+
+    deck.classList.add('is-ready');
+
+    // Scale the 1280x720 stage to whatever box it is shown in.
+    const resizeObserver = new ResizeObserver(() => {
+      deck.style.setProperty('--deck-scale', String(stage.clientWidth / STAGE_WIDTH));
+    });
+    resizeObserver.observe(stage);
+    signal.addEventListener('abort', () => resizeObserver.disconnect());
+
+    /** Shrink a slide whose content is taller than the stage, so nothing is cut off. */
+    const fit = (slide: HTMLElement) => {
+      const content = slide.querySelector<HTMLElement>('[data-fit]')!;
+      content.style.setProperty('--fit', '1');
+      const available = STAGE_HEIGHT - 2 * parseFloat(getComputedStyle(slide).paddingTop);
+      const ratio = available / content.scrollHeight;
+      content.style.setProperty('--fit', String(Math.min(1, ratio)));
+    };
+
+    /** Stop videos on a slide that is being left. */
+    const stopMedia = (slide: HTMLElement) => {
+      slide.querySelectorAll('video').forEach((video) => video.pause());
+      slide.querySelectorAll('iframe').forEach((frame) => {
+        // Re-setting src is the only way to stop a cross-origin player.
+        if (frame.dataset.played) frame.src = frame.src;
+      });
+    };
+
+    const show = (index: number) => {
+      const next = Math.max(0, Math.min(slides.length - 1, index));
+      if (next !== current) stopMedia(slides[current]);
+      current = next;
+      slides.forEach((slide, i) => (slide.hidden = i !== current));
+      slides[current].querySelectorAll('iframe').forEach((frame) => (frame.dataset.played = '1'));
+      fit(slides[current]);
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevButton.disabled = current === 0;
+      nextButton.disabled = current === slides.length - 1;
+      history.replaceState(history.state, '', current === 0 ? location.pathname : `#${current + 1}`);
+    };
+
+    // Images change a slide's height once they load.
+    slides.forEach((slide) =>
+      slide.querySelectorAll('img').forEach((img) =>
+        img.addEventListener('load', () => !slide.hidden && fit(slide), { signal }),
+      ),
+    );
+
+    const isPresenting = () => deck.classList.contains('is-presenting');
+    const enterPresent = () => {
+      deck.classList.add('is-presenting');
+      document.documentElement.classList.add('deck-presenting');
+      deck.requestFullscreen?.().catch(() => {});
+      requestAnimationFrame(() => fit(slides[current]));
+    };
+    const exitPresent = () => {
+      deck.classList.remove('is-presenting');
+      document.documentElement.classList.remove('deck-presenting');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      requestAnimationFrame(() => fit(slides[current]));
+    };
+
+    prevButton.addEventListener('click', () => show(current - 1), { signal });
+    nextButton.addEventListener('click', () => show(current + 1), { signal });
+    deck.querySelector('[data-present]')!.addEventListener('click', enterPresent, { signal });
+    deck.querySelector('[data-exit]')!.addEventListener('click', exitPresent, { signal });
+    document.addEventListener('fullscreenchange', () => !document.fullscreenElement && isPresenting() && exitPresent(), {
+      signal,
+    });
+
+    // While presenting, a click on the stage advances (left fifth goes back), like most slide tools.
+    stage.addEventListener(
+      'click',
+      (event) => {
+        if (!isPresenting() || (event.target as HTMLElement).closest('a, button, iframe, video')) return;
+        const { left, width } = stage.getBoundingClientRect();
+        show(event.clientX - left < width / 5 ? current - 1 : current + 1);
+      },
+      { signal },
+    );
+
+    let touchStartX = 0;
+    stage.addEventListener('touchstart', (e) => (touchStartX = e.touches[0].clientX), { passive: true, signal });
+    stage.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) show(dx < 0 ? current + 1 : current - 1);
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        // The target is the document itself when nothing has focus.
+        const target = event.target instanceof Element ? event.target : document.body;
+        if (event.altKey || event.ctrlKey || event.metaKey || target.closest('input, textarea, [contenteditable]')) return;
+        const keys: Record<string, () => void> = {
+          ArrowRight: () => show(current + 1),
+          ArrowDown: () => show(current + 1),
+          PageDown: () => show(current + 1),
+          ' ': () => show(event.shiftKey ? current - 1 : current + 1),
+          ArrowLeft: () => show(current - 1),
+          ArrowUp: () => show(current - 1),
+          PageUp: () => show(current - 1),
+          Home: () => show(0),
+          End: () => show(slides.length - 1),
+          p: () => (isPresenting() ? exitPresent() : enterPresent()),
+          f: () => (isPresenting() ? exitPresent() : enterPresent()),
+          Escape: () => isPresenting() && exitPresent(),
+        };
+        const action = keys[event.key];
+        if (!action || (target.closest('button') && event.key === ' ')) return;
+        event.preventDefault();
+        action();
+      },
+      { signal },
+    );
+
+    signal.addEventListener('abort', () => document.documentElement.classList.remove('deck-presenting'));
+
+    // /presentations/<id>#5 opens on slide 5.
+    const slideFromHash = () => {
+      const fromHash = parseInt(location.hash.slice(1), 10);
+      return Number.isNaN(fromHash) ? 0 : fromHash - 1;
+    };
+    window.addEventListener('hashchange', () => show(slideFromHash()), { signal });
+    current = Math.max(0, Math.min(slides.length - 1, slideFromHash()));
+    show(current);
+  }
+
+  // Re-run after client-side navigation (ClientRouter), dropping the old page's listeners.
+  let controller: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    controller = new AbortController();
+    const signal = controller.signal;
+    document.querySelectorAll<HTMLElement>('[data-deck]').forEach((deck) => initDeck(deck, signal));
+  });
+</script>
+
+<style>
+  .deck {
+    --deck-scale: 1;
+    display: grid;
+    gap: 12px;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+  .slide {
+    width: 100%;
+    padding: 48px 64px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--background-base-low);
+    box-sizing: border-box;
+  }
+  .exit,
+  .progress,
+  .controls {
+    display: none;
+  }
+
+  /* With JavaScript: one slide at a time on a scaled 16:9 stage. */
+  .deck.is-ready .stage {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--background-base-low);
+    user-select: none;
+  }
+  .deck.is-ready .slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 1280px;
+    height: 720px;
+    padding: 56px 88px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    transform: scale(var(--deck-scale));
+    transform-origin: top left;
+  }
+  .deck.is-ready .slide[hidden] {
+    display: none;
+  }
+  .deck.is-ready .slide-content {
+    --fit: 1;
+    transform: scale(var(--fit));
+    transform-origin: center;
+  }
+  .deck.is-ready .progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--background-mod-subtle);
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--blurple);
+    transition: width 0.2s ease;
+  }
+  .deck.is-ready .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Slide typography, designed for the 1280x720 stage. */
+  .slide-content {
+    font-size: 28px;
+    line-height: 1.45;
+    color: var(--text-normal);
+    text-align: left;
+  }
+  .slide-content :global(h1),
+  .slide-content :global(h2) {
+    margin: 0 0 0.5em;
+    font-size: 52px;
+    line-height: 1.15;
+    color: var(--text-header);
+  }
+  .slide-content :global(h3) {
+    font-size: 36px;
+  }
+  .slide-content :global(p),
+  .slide-content :global(ul),
+  .slide-content :global(ol) {
+    margin: 0 0 0.6em;
+  }
+  .slide-content :global(img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 500px;
+    margin: 0 auto 0.6em;
+    border-radius: var(--radius-md);
+    object-fit: contain;
+  }
+  .slide-content :global(table) {
+    font-size: 24px;
+  }
+  .slide-content :global(.video-embed) {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .slide-content :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .title-slide .slide-content {
+    text-align: center;
+  }
+  .title-slide .slide-content :global(h1) {
+    font-size: 68px;
+  }
+  .title-slide .slide-content :global(p) {
+    color: var(--text-muted);
+  }
+
+  /* Controls under the stage. */
+  .nav,
+  .present {
+    display: inline-flex;
+  }
+  .nav,
+  .present,
+  .exit {
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .nav {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--background-mod-subtle);
+    color: var(--text-strong);
+  }
+  .nav:hover:not(:disabled) {
+    background: var(--background-mod-normal);
+  }
+  .nav:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .nav :global(.icon-prev) {
+    transform: rotate(90deg);
+  }
+  .nav :global(.icon-next) {
+    transform: rotate(-90deg);
+  }
+  .counter {
+    min-width: 64px;
+    text-align: center;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .present {
+    margin-left: auto;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    background: var(--blurple);
+    color: #fff;
+    font-weight: 500;
+  }
+  .present:hover {
+    background: var(--blurple-hover);
+  }
+
+  /* Present mode: the stage fills the screen (fullscreen when the browser allows it). */
+  .deck.is-presenting {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: #000;
+  }
+  .deck.is-presenting .stage {
+    width: min(100vw, calc(100vh * 16 / 9));
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .deck.is-presenting .controls {
+    display: none;
+  }
+  .deck.is-presenting .exit {
+    display: inline-flex;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.5);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .deck.is-presenting .stage:hover .exit,
+  .exit:focus-visible {
+    opacity: 1;
+  }
+  :global(html.deck-presenting) {
+    overflow: hidden;
+  }
+</style>

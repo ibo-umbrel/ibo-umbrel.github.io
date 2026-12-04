@@ -1,23 +1,33 @@
 ---
 /**
- * A post as a Discord forum card: tags, title, "author: preview", footer stats and
- * a thumbnail taken from the first project the post is about.
+ * A post or presentation as a Discord forum card: tags, title, "author: preview", footer
+ * stats and a thumbnail: the presentation's cover or video, else the first project it is about.
  */
 import { getEntries } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { formatDate, getProfile, getProjectPreview, readingTime, type Post } from '@/lib/content';
+import { entryHref, formatDate, getProfile, getProjectPreview, readingTime, slideCount, type ForumEntry } from '@/lib/content';
+import { getVideoEmbed } from '@/lib/video-embed';
 
 interface Props {
-  post: Post;
+  post: ForumEntry;
 }
 const { post } = Astro.props;
 const { title, description, date, tags, pinned, draft, projects } = post.data;
 const profile = await getProfile();
 const search = `${title} ${description} ${tags.join(' ')}`.toLowerCase();
 
+const isPresentation = post.collection === 'presentations';
+const video = isPresentation && post.data.video ? getVideoEmbed(post.data.video) : undefined;
+const cover = isPresentation ? post.data.cover : undefined;
+// Covers and video stills are framed around their centre, unlike link previews.
+const centredThumb = cover ?? (video?.kind === 'iframe' ? video.thumbnail : undefined);
 const [firstProject] = await getEntries(projects.slice(0, 1));
-const thumb = firstProject ? await getProjectPreview(firstProject) : undefined;
+const thumb = centredThumb
+  ? { src: centredThumb, large: true }
+  : firstProject
+    ? await getProjectPreview(firstProject)
+    : undefined;
 ---
 <article class="card" data-post="" data-tags={tags.join(',')} data-search={search}>
   <div class="main">
@@ -30,19 +40,23 @@ const thumb = firstProject ? await getProjectPreview(firstProject) : undefined;
       )
     }
     <h2 class="title">
-      <a href={`/posts/${post.id}`}>{title}</a>
+      <a href={entryHref(post)}>{title}</a>
     </h2>
     <p class="preview"><span class="author">{profile.handle}</span>: {description}</p>
     <footer class="stats">
       {pinned && <span class="stat pinned"><Icon name="pin" size={16} /> Pinned</span>}
-      <span class="stat"><Icon name="doc" size={16} /> {readingTime(post.body)} min read</span>
+      {post.collection === 'presentations' ? (
+        <span class="stat"><Icon name={video ? 'play' : 'present'} size={16} /> {slideCount(post)} slides</span>
+      ) : (
+        <span class="stat"><Icon name="doc" size={16} /> {readingTime(post.body)} min read</span>
+      )}
       <span class="dot" aria-hidden="true">•</span>
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
     </footer>
   </div>
   {
     thumb && (
-      <span class="thumb">
+      <span class:list={['thumb', { centred: centredThumb }]}>
         {typeof thumb.src === 'string' ? (
           <img src={thumb.src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />
         ) : (
@@ -162,6 +176,9 @@ const thumb = firstProject ? await getProjectPreview(firstProject) : undefined;
     object-fit: cover;
     /* Wide link previews (e.g. GitHub cards) keep their title, which sits on the left. */
     object-position: left center;
+  }
+  .thumb.centred img {
+    object-position: center;
   }
   @media (max-width: 599px) {
     .thumb {

@@ -1,0 +1,111 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, getEntries } from 'astro:content';
+import AppLayout from '@/layouts/AppLayout.astro';
+import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
+import SlideDeck from '@/components/ui/SlideDeck.astro';
+import VideoEmbed from '@/components/ui/VideoEmbed.astro';
+import { formatLongDate, getPresentations, getProfile, type Presentation } from '@/lib/content';
+
+export const getStaticPaths = (async () =>
+  (await getPresentations()).map((presentation) => ({
+    params: { id: presentation.id },
+    props: { presentation },
+  }))) satisfies GetStaticPaths;
+
+const { presentation } = Astro.props as { presentation: Presentation };
+const { Content } = await render(presentation);
+const { title, description, date, updated, tags, projects, video, event, draft } = presentation.data;
+const related = await getEntries(projects);
+const profile = await getProfile();
+const meta = [profile.name, event, formatLongDate(date)].filter(Boolean).join(' · ');
+---
+<AppLayout
+  title={title}
+  description={description}
+  channel={title}
+  icon="thread"
+  parent={{ name: 'presentations', href: '/presentations', icon: 'present' }}
+  ogType="article"
+  publishedTime={date}
+  showMembers={false}
+>
+  <div class="page">
+    <nav class="crumbs"><a href="/presentations">← Back to presentations</a></nav>
+    <header class="head">
+      <h2>{title}{draft && <span class="draft">Draft</span>}</h2>
+      <p class="sub">
+        {meta}
+        {updated && <> · updated {formatLongDate(updated)}</>}
+      </p>
+    </header>
+
+    <SlideDeck label={title}>
+      <Fragment slot="title">
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <p>{meta}</p>
+      </Fragment>
+      {video && <VideoEmbed url={video} title={title} />}
+      {video && <hr />}
+      <Content />
+    </SlideDeck>
+
+    {related.length > 0 && <div class="projects">{related.map((p) => <ProjectEmbed project={p} />)}</div>}
+    {
+      tags.length > 0 && (
+        <div class="tags">
+          {tags.map((t) => (
+            <a href={`/presentations?tag=${encodeURIComponent(t)}`}>#{t}</a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</AppLayout>
+
+<style>
+  .page {
+    max-width: 1040px;
+    padding: 16px 24px 48px;
+  }
+  .crumbs {
+    font-size: 14px;
+  }
+  .head h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 2px;
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--text-header);
+  }
+  .draft {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--yellow);
+    color: #000;
+    font-size: 12px;
+  }
+  .sub {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .projects {
+    margin-top: 16px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  @media (max-width: 599px) {
+    .page {
+      padding: 12px 12px 32px;
+    }
+  }
+</style>

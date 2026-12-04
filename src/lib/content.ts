@@ -7,6 +7,9 @@ import type { ImageMetadata } from 'astro';
 import { getLinkPreview } from './link-preview';
 
 export type Post = CollectionEntry<'posts'>;
+export type Presentation = CollectionEntry<'presentations'>;
+/** Anything shown as a thread in a forum channel. */
+export type ForumEntry = Post | Presentation;
 export type Project = CollectionEntry<'projects'>;
 export type ProjectKind = Project['data']['kind'];
 
@@ -21,6 +24,21 @@ export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
+
+/** Published presentations, newest first. Drafts are visible in `astro dev` only. */
+export async function getPresentations(): Promise<Presentation[]> {
+  const presentations = await getCollection('presentations', ({ data }) => import.meta.env.DEV || !data.draft);
+  return presentations.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** Slides in a presentation: the title slide, the `video` slide, and one per `---`-separated section. */
+export function slideCount(presentation: Presentation): number {
+  const sections = (presentation.body ?? '').split(/^\s*---\s*$/m).filter((s) => s.trim()).length;
+  return 1 + (presentation.data.video ? 1 : 0) + sections;
+}
+
+/** Page URL of a forum thread: /posts/<id> or /presentations/<id>. */
+export const entryHref = (entry: ForumEntry) => `/${entry.collection}/${entry.id}`;
 
 export async function getProjects(kind?: ProjectKind): Promise<Project[]> {
   const projects = await getCollection('projects', ({ data }) => !kind || data.kind === kind);
@@ -45,7 +63,7 @@ export async function getExperience() {
   return (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 }
 
-export function getAllTags(posts: Post[]): string[] {
+export function getAllTags(posts: ForumEntry[]): string[] {
   return [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 }
 

@@ -2,7 +2,7 @@
 /** Channel list. Structure comes from src/config/navigation.ts. */
 import Icon from '@/components/ui/Icon.astro';
 import { NAVIGATION, SITE, getActiveChannel, normalizePath, type Channel } from '@/config/navigation';
-import { getPosts } from '@/lib/content';
+import { entryHref, getPosts, getPresentations } from '@/lib/content';
 
 interface Thread {
   name: string;
@@ -12,10 +12,10 @@ interface Thread {
 /** Entries shown as threads under a channel, newest first. */
 async function getThreads(channel: Channel): Promise<Thread[]> {
   if (!channel.threads) return [];
-  const posts = await getPosts();
-  return posts
+  const entries = channel.threads.source === 'presentations' ? await getPresentations() : await getPosts();
+  return entries
     .slice(0, channel.threads.limit)
-    .map((post) => ({ name: post.data.title, href: `/posts/${post.id}` }));
+    .map((entry) => ({ name: entry.data.title, href: entryHref(entry) }));
 }
 
 const channels = await Promise.all(

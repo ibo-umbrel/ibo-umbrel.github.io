@@ -1,18 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 /**
- * Client-side filter for the #posts channel. The posts themselves are
+ * Client-side filter for forum channels (#posts, #presentations). The posts themselves are
  * server-rendered; this only hides the ones that don't match, so the page
  * works without JS and stays crawlable.
  */
 interface Props {
   tags: string[];
   total: number;
+  /** What the entries are called, singular: "post", "presentation". */
+  noun?: string;
   /** Extra actions shown next to the search box (Astro slot content). */
   children?: ReactNode;
 }
 
-export default function PostSearch({ tags, total, children }: Props) {
+export default function PostSearch({ tags, total, noun = 'post', children }: Props) {
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
   const [visible, setVisible] = useState(total);
@@ -42,8 +44,8 @@ export default function PostSearch({ tags, total, children }: Props) {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" />
           </svg>
-          <span className="sr-only">Search posts</span>
-          <input type="search" placeholder="Search posts..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <span className="sr-only">Search {noun}s</span>
+          <input type="search" placeholder={`Search ${noun}s...`} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         {children}
       </div>
@@ -55,7 +57,7 @@ export default function PostSearch({ tags, total, children }: Props) {
         ))}
       </div>
       <p className="result-count" aria-live="polite">
-        {visible === 0 ? 'No posts match. Try another search.' : `${visible} post${visible === 1 ? '' : 's'}`}
+        {visible === 0 ? `No ${noun}s match. Try another search.` : `${visible} ${noun}${visible === 1 ? '' : 's'}`}
       </p>
     </div>
   );

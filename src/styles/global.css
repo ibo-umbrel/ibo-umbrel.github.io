@@ -133,3 +133,26 @@ pre {
   border: 1px solid var(--divider);
   padding: 6px 10px;
 }
+
+/* Video players from src/lib/remark-video-embeds.ts and VideoEmbed.astro. */
+.video-embed {
+  margin: 0 0 1em;
+}
+.video-embed iframe,
+.video-embed video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: #000;
+}
+.video-embed.is-file video {
+  aspect-ratio: auto;
+  max-height: 70vh;
+}
+.video-embed figcaption {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
