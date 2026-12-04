@@ -114,16 +114,36 @@ const slides = [titleSlide, ...body.split(/<hr\s*\/?>/i)].map((s) => s.trim()).f
       ),
     );
 
+    // A fullscreen element hides the rest of the page, including the layout's snowfall canvas
+    // (Snowfall.astro). Borrow that canvas while presenting so the snow keeps falling, then put it back.
+    let snowHome: { parent: Node; next: Node | null } | undefined;
+    const borrowSnow = () => {
+      const snow = document.querySelector<HTMLCanvasElement>('canvas[data-snowfall]');
+      if (!snow?.parentNode || deck.contains(snow)) return;
+      snowHome = { parent: snow.parentNode, next: snow.nextSibling };
+      deck.append(snow);
+    };
+    const returnSnow = () => {
+      const snow = deck.querySelector<HTMLCanvasElement>('canvas[data-snowfall]');
+      if (snow && snowHome) {
+        const next = snowHome.next?.parentNode === snowHome.parent ? snowHome.next : null;
+        snowHome.parent.insertBefore(snow, next);
+      }
+      snowHome = undefined;
+    };
+
     const isPresenting = () => deck.classList.contains('is-presenting');
     const enterPresent = () => {
       deck.classList.add('is-presenting');
       document.documentElement.classList.add('deck-presenting');
+      borrowSnow();
       deck.requestFullscreen?.().catch(() => {});
       requestAnimationFrame(() => fit(slides[current]));
     };
     const exitPresent = () => {
       deck.classList.remove('is-presenting');
       document.documentElement.classList.remove('deck-presenting');
+      returnSnow();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       requestAnimationFrame(() => fit(slides[current]));
     };
@@ -135,6 +155,7 @@ const slides = [titleSlide, ...body.split(/<hr\s*\/?>/i)].map((s) => s.trim()).f
     document.addEventListener('fullscreenchange', () => !document.fullscreenElement && isPresenting() && exitPresent(), {
       signal,
     });
+    document.addEventListener('astro:before-swap', () => isPresenting() && exitPresent(), { signal });
 
     // While presenting, a click on the stage advances (left fifth goes back), like most slide tools.
     stage.addEventListener(
@@ -186,7 +207,10 @@ const slides = [titleSlide, ...body.split(/<hr\s*\/?>/i)].map((s) => s.trim()).f
       { signal },
     );
 
-    signal.addEventListener('abort', () => document.documentElement.classList.remove('deck-presenting'));
+    signal.addEventListener('abort', () => {
+      document.documentElement.classList.remove('deck-presenting');
+      returnSnow();
+    });
 
     // /presentations/<id>#5 opens on slide 5.
     const slideFromHash = () => {
