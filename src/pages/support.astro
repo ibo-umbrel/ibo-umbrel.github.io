@@ -1,0 +1,120 @@
+---
+/**
+ * Standalone thank-you page that my products open after install
+ * (e.g. the Actual Units extension). No app shell: no rail, sidebar or member list.
+ */
+import '@/styles/global.css';
+import Avatar from '@/components/ui/Avatar.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { SITE } from '@/config/navigation';
+import { getProfile, getSocials } from '@/lib/content';
+
+const profile = await getProfile();
+const patreon = (await getSocials()).find((social) => social.id === 'patreon');
+const title = `Thanks for installing · ${SITE.title}`;
+const description = 'Thanks for installing my product. Consider supporting me on Patreon.';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <!-- Landing page for installs, not something to find through search. -->
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f3f4" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Same saved theme as the rest of the site, applied before first paint. -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <main class="support">
+      <section class="card">
+        <Avatar size={96} ring="var(--bg-embed)" eager />
+        <h1>Thanks for installing my product!</h1>
+        <p>I always try to create small tools that make my life a bit easier.</p>
+        {
+          patreon && (
+            <>
+              <p class="ask">Consider supporting me on Patreon.</p>
+              <a class="patreon" href={patreon.data.url} target="_blank" rel="noopener">
+                <Icon name={patreon.data.icon} size={20} />
+                <span>Support me on Patreon</span>
+              </a>
+            </>
+          )
+        }
+        <a class="home" href="/">Visit my site</a>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    background: var(--bg-frame);
+  }
+  .support {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 480px);
+    padding: 40px 32px 32px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-embed);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  h1 {
+    margin: 8px 0 0;
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--text-header);
+  }
+  p {
+    margin: 0;
+    color: var(--text-subtle);
+  }
+  .ask {
+    margin-top: 8px;
+    color: var(--text-normal);
+    font-weight: 600;
+  }
+  .patreon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    background: #f96854; /* Patreon brand color, same as in MemberList */
+    color: #fff;
+    font-weight: 600;
+  }
+  .patreon:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
+  }
+  .home {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+</style>

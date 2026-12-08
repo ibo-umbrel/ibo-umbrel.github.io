@@ -38,7 +38,7 @@ discord:
 patreon:
   label: Patreon
   handle: IBO_Umbrel
-  url: https://www.patreon.com/c/IBO_Umbrel
+  url: https://www.patreon.com/cw/IBO_Umbrel
   icon: patreon
   order: 7
 itch:

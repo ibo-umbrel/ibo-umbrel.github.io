@@ -10,7 +10,12 @@ import { videoEmbeds } from './src/lib/video-embeds-plugin';
 // Using a custom domain later? Add public/CNAME and change `site`.
 export default defineConfig({
   site: 'https://ibo-umbrel.github.io',
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    // /support is the landing page products open after install; keep it out of search.
+    sitemap({ filter: (page) => !page.endsWith('/support/') && !page.endsWith('/support') }),
+  ],
   markdown: {
     // A YouTube/Vimeo/Google Slides/video-file link on its own line becomes a player.
     processor: satteri({ hastPlugins: [videoEmbeds] }),
