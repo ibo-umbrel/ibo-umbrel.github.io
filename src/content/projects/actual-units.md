@@ -1,17 +1,33 @@
 ---
-name: Actual Units — Smart Video Resolution
-tagline: Smart video resolution automation for browser streaming.
+name: Actual Units — True-to-Screen Video Quality
+tagline: Stops "Auto" quality from dropping your videos to low resolution.
 kind: open-source
 type: Browser Extension
 emoji: 🎬
 status: active
 featured: true
 order: 2
-stack: [JavaScript, WebExtensions]
+stack: [TypeScript, WebExtensions, Manifest V3]
 links:
   - { label: GitHub, url: "https://github.com/ibo-umbrel/actual_units" }
+  - { label: Firefox Add-ons, url: "https://addons.mozilla.org/en-US/firefox/addon/actual-units/" }
   - { label: Edge Add-ons, url: "https://microsoftedge.microsoft.com/addons/detail/actual-units-smart-vide/mkfafbgdmdcajeebplbojbhoegbpfcob" }
+  - { label: Releases, url: "https://github.com/ibo-umbrel/actual_units/releases" }
 ---
 
-A browser extension that automates video resolution on streaming sites, so you
-get the quality you actually want without touching the settings menu every time.
+A browser extension for Firefox and Chromium browsers that sets video quality to the highest
+resolution your screen can actually show: no more 360p blur on a 4K monitor, and no 4K stream
+wasted on a 1080p one.
+
+It works out the limit from your screen height and pixel density (using the 16:9 fit, so portrait
+and ultrawide screens are handled too), keeps it within your min/max settings, and picks the best
+quality the video offers at or below that. It re-checks on navigation, resize, fullscreen and
+when you move the window to another monitor.
+
+- **YouTube:** sets and keeps the quality, on watch pages and on YouTube videos embedded in other sites.
+- **Patreon:** limits the HLS stream to what your screen can show and adds a quality button to the video.
+- **Crunchyroll:** on the way.
+- **Other sites:** shows the recommended quality in the popup.
+
+The popup and settings page follow the Windows 11 (Fluent) look with light and dark themes.
+Settings sync across devices, and the extension makes no network requests of its own.
