@@ -9,7 +9,6 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { getVideoEmbed } from './lib/video-embed';
 
 /** Platforms we can cross-post to. Keep in sync with scripts/crosspost/adapters. */
 export const PLATFORMS = ['telegram', 'discord', 'x'] as const;
@@ -39,33 +38,6 @@ const posts = defineCollection({
         text: z.string().optional(),
       })
       .default({ enabled: false, platforms: [...PLATFORMS] }),
-  }),
-});
-
-/**
- * Talks and slide decks, written like posts. Put a video link (YouTube, Vimeo, Google Slides
- * or a .mp4/.webm file) on its own line in the body and it becomes a player.
- */
-const presentations = defineCollection({
-  loader: glob({ base: './src/content/presentations', pattern: '**/*.{md,mdx}' }),
-  schema: ({ image }) => z.object({
-    title: z.string().max(120),
-    description: z.string().max(300),
-    date: z.coerce.date(),
-    updated: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-    pinned: z.boolean().default(false),
-    /** Local image for the card thumbnail (e.g. ../../assets/images/presentations/foo/cover.webp). */
-    cover: image().optional(),
-    /** Main recording shown above the text; YouTube links also give the card its thumbnail. */
-    video: z
-      .string()
-      .refine((url) => Boolean(getVideoEmbed(url)), 'Use a YouTube, Vimeo, Google Slides or .mp4/.webm/.ogg/.mov link')
-      .optional(),
-    /** Where the event happened, e.g. "JSConf 2026" or "University seminar". */
-    event: z.string().optional(),
-    projects: z.array(reference('projects')).default([]),
   }),
 });
 
@@ -153,4 +125,4 @@ const experience = defineCollection({
   }),
 });
 
-export const collections = { posts, presentations, projects, profile, socials, skills, experience };
+export const collections = { posts, projects, profile, socials, skills, experience };

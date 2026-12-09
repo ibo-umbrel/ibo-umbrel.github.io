@@ -1,6 +1,6 @@
 /**
- * Turns a video (or slide deck) URL into something we can embed.
- * Shared by the remark plugin (videos inside Markdown) and the `video` frontmatter field.
+ * Turns a video (or Google Slides) URL into something we can embed.
+ * Used by the Markdown plugin (src/lib/video-embeds-plugin.ts).
  *
  * Supported:
  *  - YouTube: watch?v=, youtu.be/, /shorts/, /live/, /embed/ (keeps ?t= / ?start=)
@@ -9,7 +9,7 @@
  *  - Video files: .mp4, .webm, .ogg, .mov (absolute URLs or site paths like /videos/demo.mp4)
  */
 export type VideoEmbed =
-  | { kind: 'iframe'; src: string; title: string; thumbnail?: string }
+  | { kind: 'iframe'; src: string; title: string }
   | { kind: 'file'; src: string; type: string };
 
 const VIDEO_FILE_TYPES: Record<string, string> = {
@@ -41,12 +41,7 @@ export function getVideoEmbed(rawUrl: string): VideoEmbed | undefined {
     const start = parseStartSeconds(url.searchParams.get('t') ?? url.searchParams.get('start'));
     const src = new URL(`https://www.youtube-nocookie.com/embed/${id}`);
     if (start) src.searchParams.set('start', String(start));
-    return {
-      kind: 'iframe',
-      src: src.href,
-      title: 'YouTube video',
-      thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-    };
+    return { kind: 'iframe', src: src.href, title: 'YouTube video' };
   }
 
   if (host === 'vimeo.com' || host === 'player.vimeo.com') {

@@ -134,7 +134,7 @@ pre {
   padding: 6px 10px;
 }
 
-/* Video players from src/lib/remark-video-embeds.ts and VideoEmbed.astro. */
+/* Video players from src/lib/video-embeds-plugin.ts. */
 .video-embed {
   margin: 0 0 1em;
 }

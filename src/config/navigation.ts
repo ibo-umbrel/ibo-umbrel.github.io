@@ -5,13 +5,13 @@
 export interface Channel {
   name: string;
   href: string;
-  icon?: 'hash' | 'rss' | 'doc' | 'pin' | 'forum' | 'present';
+  icon?: 'hash' | 'rss' | 'doc' | 'pin' | 'forum';
   /** Highlight this channel for any path starting with `href`. */
   matchPrefix?: boolean;
   /** Open in a new tab (non-page resources like the RSS feed). */
   newTab?: boolean;
   /** List entries of a collection under this channel as Discord-style threads. */
-  threads?: { source: 'posts' | 'presentations'; limit: number };
+  threads?: { source: 'posts'; limit: number };
 }
 
 export interface Category {
@@ -48,13 +48,6 @@ export const NAVIGATION: Category[] = [
     label: 'Blog',
     channels: [
       { name: 'posts', href: '/posts', icon: 'forum', matchPrefix: true, threads: { source: 'posts', limit: 10 } },
-      {
-        name: 'presentations',
-        href: '/presentations',
-        icon: 'present',
-        matchPrefix: true,
-        threads: { source: 'presentations', limit: 10 },
-      },
       { name: 'rss-feed', href: '/rss.xml', icon: 'rss', newTab: true },
     ],
   },

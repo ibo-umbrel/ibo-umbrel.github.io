@@ -1,14 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 /**
- * Client-side filter for forum channels (#posts, #presentations). The posts themselves are
+ * Client-side filter for forum channels (#posts). The posts themselves are
  * server-rendered; this only hides the ones that don't match, so the page
  * works without JS and stays crawlable.
  */
 interface Props {
   tags: string[];
   total: number;
-  /** What the entries are called, singular: "post", "presentation". */
+  /** What the entries are called, singular, e.g. "post". */
   noun?: string;
   /** Extra actions shown next to the search box (Astro slot content). */
   children?: ReactNode;

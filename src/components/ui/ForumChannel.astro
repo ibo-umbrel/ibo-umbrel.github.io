@@ -1,15 +1,15 @@
 ---
 /**
  * A Discord forum channel: search, tag filters and a card per entry.
- * Used by #posts and #presentations. Slot: extra actions next to the search box.
+ * Used by #posts. Slot: extra actions next to the search box.
  */
 import ForumPost from './ForumPost.astro';
 import PostSearch from '@/components/react/PostSearch';
-import { getAllTags, type ForumEntry } from '@/lib/content';
+import { getAllTags, type Post } from '@/lib/content';
 
 interface Props {
-  entries: ForumEntry[];
-  /** What the entries are called, singular: "post", "presentation". */
+  entries: Post[];
+  /** What the entries are called, singular, e.g. "post". */
   noun: string;
 }
 const { entries, noun } = Astro.props;

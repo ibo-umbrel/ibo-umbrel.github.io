@@ -14,7 +14,6 @@
     "check": "astro check",
     "new:post": "node scripts/new-post.mjs",
     "new:project": "node scripts/new-project.mjs",
-    "new:presentation": "node scripts/new-presentation.mjs",
     "crosspost": "node --env-file-if-exists=.env scripts/crosspost/index.mjs"
   },
   "dependencies": {
