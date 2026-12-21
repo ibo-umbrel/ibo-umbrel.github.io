@@ -99,6 +99,8 @@ const profile = defineCollection({
     banner: image().optional(),
     /** Shown as image attachments on #welcome. */
     photos: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+    /** Downloadable CV in public/, e.g. /Ibo-Umbrel-CV.pdf. Shown as a file attachment on #resume. */
+    cv: z.string().startsWith('/').optional(),
   }),
 });
 

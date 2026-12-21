@@ -7,6 +7,8 @@ import AppLayout from '@/layouts/AppLayout.astro';
 import Icon from '@/components/ui/Icon.astro';
 import LinkIcon from '@/components/ui/LinkIcon.astro';
 import { getExperience, getProfile, getProjects, getSkills, getSocials, PROJECT_KINDS } from '@/lib/content';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const profile = await getProfile();
 const skills = await getSkills();
@@ -14,8 +16,19 @@ const experience = await getExperience();
 const projects = await getProjects();
 const socials = await getSocials();
 const site = Astro.site!.host;
+
+/** The CV attachment, sized like Discord shows files. Read at build time from public/. */
+const cv = profile.cv && {
+  href: profile.cv,
+  name: profile.cv.split('/').pop()!,
+  size: formatFileSize(statSync(join(process.cwd(), 'public', profile.cv)).size),
+};
+
+function formatFileSize(bytes: number) {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${Math.round(bytes / 1024)} KB`;
+}
 ---
-<AppLayout title="Resume" channel="resume" icon="doc" topic="Always up to date. Print this page for a PDF." showMembers={false}>
+<AppLayout title="Resume" channel="resume" icon="doc" topic="Always up to date. Download the CV below, or print this page." showMembers={false}>
   <div class="resume">
     <header class="top">
       <div>
@@ -30,6 +43,17 @@ const site = Astro.site!.host;
         ))}
       </ul>
     </header>
+
+    {cv && (
+      <a class="file" href={cv.href} download={cv.name}>
+        <Icon name="doc" size={32} class="file-icon" />
+        <span class="file-info">
+          <span class="file-name">{cv.name}</span>
+          <span class="file-size">PDF · {cv.size}</span>
+        </span>
+        <Icon name="download" size={22} class="file-download" label="Download CV" />
+      </a>
+    )}
 
     <section>
       <h3>Summary</h3>
@@ -136,6 +160,49 @@ const site = Astro.site!.host;
     gap: 8px;
     color: var(--text-muted);
   }
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 420px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-sm);
+    background: var(--background-mod-subtle);
+    color: var(--text-normal);
+    text-decoration: none;
+  }
+  .file:hover .file-name {
+    text-decoration: underline;
+  }
+  .file :global(.file-icon) {
+    flex: none;
+    color: var(--blurple);
+  }
+  .file-info {
+    display: grid;
+    min-width: 0;
+  }
+  .file-name {
+    color: var(--text-link);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-size {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .file :global(.file-download) {
+    flex: none;
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+  .file:hover :global(.file-download) {
+    color: var(--text-header);
+  }
   section {
     padding-top: 20px;
   }
@@ -228,7 +295,8 @@ const site = Astro.site!.host;
     :global(.rail),
     :global(.sidebar),
     :global(.members),
-    :global(.channel-header) {
+    :global(.channel-header),
+    .file {
       display: none !important;
     }
     :global(.app) {

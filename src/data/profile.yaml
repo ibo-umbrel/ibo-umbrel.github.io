@@ -14,6 +14,7 @@ me:
   languages: []
   avatar: ../assets/images/avatar.webp
   banner: ../assets/images/banner.webp
+  cv: /Ibo-Umbrel-CV.pdf # file in public/, rendered from cv/cv.html
   photos:
     - { src: ../assets/images/selfie-1.webp, alt: "Selfie of Ibo in low light" }
     - { src: ../assets/images/selfie-2.webp, alt: "Moody selfie of Ibo wearing glasses" }

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<!--
+  Source of public/Ibo-Umbrel-CV.pdf (linked on #resume via `cv` in src/data/profile.yaml).
+  The text is copied from src/data and src/content/projects: update it here when those change.
+  Re-render from the repo root (headless Chrome, PowerShell):
+    & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="$PWD\public\Ibo-Umbrel-CV.pdf" "file:///$($PWD -replace '\\','/')/cv/cv.html"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ibrohimjon (Ibo Umbrel) — CV</title>
+<style>
+  @page
+  {
+    size: A4;
+    margin: 0;
+  }
+
+  :root
+  {
+    --blurple: #5865f2;
+    --blurple-dark: #4654c0;
+    --fuchsia: #eb459e;
+    --green: #23a55a;
+    --side-bg: #1e1f22;
+    --side-card: #2b2d31;
+    --side-text: #dbdee1;
+    --side-muted: #949ba4;
+    --ink: #1f2329;
+    --ink-soft: #4e5058;
+    --muted: #80848e;
+    --line: #e3e5e8;
+    --chip: #f2f3f5;
+  }
+
+  *
+  {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body
+  {
+    width: 210mm;
+    height: 297mm;
+  }
+
+  body
+  {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a
+  {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page
+  {
+    display: grid;
+    grid-template-columns: 68mm 1fr;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .side
+  {
+    position: relative;
+    background: var(--side-bg);
+    color: var(--side-text);
+    padding: 0 7mm 8mm;
+  }
+
+  .side::before
+  {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 34mm;
+    background: linear-gradient(135deg, var(--blurple) 0%, #7b5cf0 55%, var(--fuchsia) 120%);
+  }
+
+  .avatar-wrap
+  {
+    position: relative;
+    width: 34mm;
+    height: 34mm;
+    margin: 15mm auto 0;
+    border-radius: 50%;
+    padding: 1.6mm;
+    background: var(--side-bg);
+  }
+
+  .avatar
+  {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .status-dot
+  {
+    position: absolute;
+    right: 2.4mm;
+    bottom: 2.4mm;
+    width: 6.4mm;
+    height: 6.4mm;
+    border-radius: 50%;
+    background: var(--green);
+    border: 1.5mm solid var(--side-bg);
+  }
+
+  .side-name
+  {
+    text-align: center;
+    margin-top: 3mm;
+  }
+
+  .side-name .handle
+  {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .side-name .tag
+  {
+    font-size: 8.5pt;
+    color: var(--side-muted);
+  }
+
+  .side-status
+  {
+    margin: 3mm auto 0;
+    width: fit-content;
+    background: var(--side-card);
+    border-radius: 99px;
+    padding: 1mm 3.2mm;
+    font-size: 7.8pt;
+    color: var(--side-text);
+  }
+
+  .side h3
+  {
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--side-muted);
+    margin: 6mm 0 2.2mm;
+  }
+
+  .contact-list, .social-list
+  {
+    list-style: none;
+    display: grid;
+    gap: 1.5mm;
+  }
+
+  .contact-list li, .social-list li
+  {
+    display: flex;
+    align-items: center;
+    gap: 2.4mm;
+  }
+
+  .ico
+  {
+    flex: none;
+    width: 6mm;
+    height: 6mm;
+    border-radius: 1.6mm;
+    background: var(--side-card);
+    display: grid;
+    place-items: center;
+  }
+
+  .ico svg
+  {
+    width: 3.6mm;
+    height: 3.6mm;
+    fill: var(--side-text);
+  }
+
+  .social-list .label
+  {
+    display: block;
+    font-size: 7pt;
+    color: var(--side-muted);
+    line-height: 1.15;
+  }
+
+  .social-list .value, .contact-list .value
+  {
+    display: block;
+    font-size: 8.2pt;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .skill-group
+  {
+    margin-bottom: 2.2mm;
+  }
+
+  .skill-group .group-label
+  {
+    font-size: 7.6pt;
+    color: var(--side-muted);
+    margin-bottom: 0.8mm;
+  }
+
+  .chips
+  {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1mm;
+  }
+
+  .side .chip
+  {
+    font-size: 7.6pt;
+    background: var(--side-card);
+    color: var(--side-text);
+    border-radius: 1.2mm;
+    padding: 0.35mm 1.8mm;
+  }
+
+  /* ---------- Main ---------- */
+  .main
+  {
+    padding: 13mm 11mm 9mm 10mm;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .eyebrow
+  {
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blurple);
+  }
+
+  .name
+  {
+    font-size: 27pt;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-top: 1mm;
+  }
+
+  .name .aka
+  {
+    font-weight: 300;
+    color: var(--muted);
+    font-size: 15pt;
+    letter-spacing: 0;
+  }
+
+  .role
+  {
+    font-size: 11pt;
+    color: var(--ink-soft);
+    margin-top: 1.2mm;
+  }
+
+  .summary
+  {
+    margin-top: 4mm;
+    padding: 3mm 3.6mm;
+    border-left: 1mm solid var(--blurple);
+    background: #f6f7ff;
+    border-radius: 0 2mm 2mm 0;
+    color: var(--ink-soft);
+  }
+
+  .section
+  {
+    margin-top: 5.5mm;
+  }
+
+  .section-title
+  {
+    display: flex;
+    align-items: center;
+    gap: 2.4mm;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 2.6mm;
+  }
+
+  .section-title::before
+  {
+    content: "#";
+    color: var(--blurple);
+    font-size: 11pt;
+    letter-spacing: 0;
+  }
+
+  .section-title::after
+  {
+    content: "";
+    flex: 1;
+    height: 0.3mm;
+    background: var(--line);
+  }
+
+  .job
+  {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 0.6mm;
+  }
+
+  .job + .job
+  {
+    margin-top: 3mm;
+  }
+
+  .job-title
+  {
+    font-weight: 700;
+    font-size: 10pt;
+  }
+
+  .job-org
+  {
+    color: var(--blurple);
+    font-weight: 600;
+  }
+
+  .job-when
+  {
+    font-size: 8pt;
+    color: var(--muted);
+    align-self: center;
+  }
+
+  .job-desc
+  {
+    grid-column: 1 / -1;
+    color: var(--ink-soft);
+  }
+
+  .cards
+  {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.6mm;
+  }
+
+  .card
+  {
+    border: 0.3mm solid var(--line);
+    border-radius: 2.4mm;
+    padding: 2.6mm 3mm 2.4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+    break-inside: avoid;
+  }
+
+  .card.wide
+  {
+    grid-column: 1 / -1;
+  }
+
+  .card-head
+  {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+
+  .emoji
+  {
+    flex: none;
+    width: 7mm;
+    height: 7mm;
+    border-radius: 1.8mm;
+    background: var(--chip);
+    display: grid;
+    place-items: center;
+    font-size: 10pt;
+    font-family: "Segoe UI Emoji", sans-serif;
+  }
+
+  .card-name
+  {
+    font-weight: 700;
+    font-size: 9.6pt;
+    line-height: 1.15;
+  }
+
+  .card-type
+  {
+    font-size: 7.4pt;
+    color: var(--muted);
+    line-height: 1.15;
+  }
+
+  .badge
+  {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 6.6pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 99px;
+    padding: 0.3mm 1.8mm;
+    color: var(--blurple-dark);
+    background: #eef0fe;
+    white-space: nowrap;
+  }
+
+  .badge.oss
+  {
+    color: #1a7f45;
+    background: #e5f6ec;
+  }
+
+  .card-desc
+  {
+    color: var(--ink-soft);
+    font-size: 8.4pt;
+    line-height: 1.4;
+  }
+
+  .card-desc ul
+  {
+    margin: 0.8mm 0 0 3.6mm;
+  }
+
+  .card-foot
+  {
+    margin-top: auto;
+    padding-top: 0.8mm;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1mm 1.2mm;
+  }
+
+  .card .chip
+  {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 6.8pt;
+    background: var(--chip);
+    color: var(--ink-soft);
+    border-radius: 1mm;
+    padding: 0.2mm 1.4mm;
+  }
+
+  .links
+  {
+    font-size: 7.6pt;
+    color: var(--blurple);
+    font-weight: 600;
+  }
+
+  .links a + a::before
+  {
+    content: " · ";
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .footer
+  {
+    margin-top: auto;
+    padding-top: 3mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.4pt;
+    color: var(--muted);
+  }
+
+  .footer a
+  {
+    color: var(--blurple);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="side">
+    <div class="avatar-wrap">
+      <img class="avatar" src="../src/assets/images/avatar.webp" alt="Ibo Umbrel">
+      <span class="status-dot"></span>
+    </div>
+
+    <div class="side-name">
+      <div class="handle">Ibo Umbrel</div>
+      <div class="tag">ibo-umbrel</div>
+    </div>
+    <div class="side-status">Building things with JavaScript</div>
+
+    <h3>Contact</h3>
+    <ul class="contact-list">
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.4V17h16V7.4l-8 5.3-8-5.3ZM5.3 7 12 11.4 18.7 7H5.3Z"/></svg></span>
+        <a class="value" href="mailto:ibo.umbrel@proton.me">ibo.umbrel@proton.me</a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3Z"/></svg></span>
+        <a class="value" href="https://ibo-umbrel.github.io">ibo-umbrel.github.io</a>
+      </li>
+    </ul>
+
+    <h3>Socials</h3>
+    <ul class="social-list">
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></span>
+        <a href="https://github.com/ibo-umbrel"><span class="label">GitHub</span><span class="value">ibo-umbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></span>
+        <a href="https://www.youtube.com/@IBO-Umbrel"><span class="label">YouTube</span><span class="value">@IBO-Umbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5Z"/></svg></span>
+        <a href="https://x.com/IBO_Umbrel"><span class="label">X</span><span class="value">@IBO_Umbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4ZM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 1.8a3.7 3.7 0 0 0-3.7 3.7v9a3.7 3.7 0 0 0 3.7 3.7h9a3.7 3.7 0 0 0 3.7-3.7v-9a3.7 3.7 0 0 0-3.7-3.7h-9Z"/></svg></span>
+        <a href="https://www.instagram.com/ibo_umbrel/"><span class="label">Instagram</span><span class="value">@ibo_umbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.9 13 2.3 11.6c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.4 1.1Z"/></svg></span>
+        <a href="https://t.me/IboUmbrel"><span class="label">Telegram</span><span class="value">@IboUmbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.7A16.7 16.7 0 0 0 6.5 19.3l1.1-1.8a10.7 10.7 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.6 16.6 0 0 0 5-2.6c.4-4.3-.7-8-2.9-11.4ZM8.5 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></span>
+        <a href="https://discord.gg/CUwsEqYxcX"><span class="label">Discord</span><span class="value">discord.gg/CUwsEqYxcX</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M15 3a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM3 3h3.3v18H3V3Z"/></svg></span>
+        <a href="https://www.patreon.com/cw/IBO_Umbrel"><span class="label">Patreon</span><span class="value">IBO_Umbrel</span></a>
+      </li>
+      <li>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 3h16l2 4v1.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V7l2-4Zm0 8v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9H4Zm5.5 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg></span>
+        <a href="https://iboumbrel.itch.io/"><span class="label">itch.io</span><span class="value">iboumbrel</span></a>
+      </li>
+    </ul>
+
+    <h3>Skills</h3>
+    <div class="skill-group">
+      <div class="group-label">Languages</div>
+      <div class="chips"><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">Java</span><span class="chip">Python</span></div>
+    </div>
+    <div class="skill-group">
+      <div class="group-label">Web</div>
+      <div class="chips"><span class="chip">React</span><span class="chip">Vite</span><span class="chip">Next.js</span><span class="chip">Astro</span><span class="chip">CSS</span></div>
+    </div>
+    <div class="skill-group">
+      <div class="group-label">Mobile · Desktop</div>
+      <div class="chips"><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Tauri</span></div>
+    </div>
+    <div class="skill-group">
+      <div class="group-label">REST APIs</div>
+      <div class="chips"><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Spring Boot</span><span class="chip">FastAPI</span></div>
+    </div>
+    <div class="skill-group">
+      <div class="group-label">Databases</div>
+      <div class="chips"><span class="chip">Supabase</span><span class="chip">Firebase</span><span class="chip">PostgreSQL</span></div>
+    </div>
+    <div class="skill-group">
+      <div class="group-label">Game Dev</div>
+      <div class="chips"><span class="chip">Unity</span><span class="chip">Unreal Engine</span><span class="chip">Blender</span></div>
+    </div>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <main class="main">
+    <div class="eyebrow">Curriculum Vitae</div>
+    <h1 class="name">Ibrohimjon <span class="aka">aka Ibo Umbrel</span></h1>
+    <div class="role">Full-Stack Developer · Founder of Umbrella Labs</div>
+
+    <p class="summary">
+      Full-Stack Developer and Founder of Umbrella Labs. 3 years building web, mobile, backend,
+      browser extension, and Telegram automation products with a strong focus on modern JavaScript
+      architecture. Core stack: Node.js, React, Express.js and React Native + Expo.
+    </p>
+
+    <section class="section">
+      <h2 class="section-title">Experience &amp; Education</h2>
+      <div class="job">
+        <div><span class="job-title">Founder &amp; Full-Stack Developer</span> · <a class="job-org" href="https://umbrella.com.uz/">Umbrella Labs</a></div>
+        <div class="job-when">2023 — Present</div>
+        <div class="job-desc">Freelance product development agency. Web, mobile, backend, browser extension and Telegram automation products for clients.</div>
+      </div>
+      <div class="job">
+        <div><span class="job-title">Student</span> · <a class="job-org" href="https://millatumidi.uz/">Millat Umidi University</a></div>
+        <div class="job-when">Current</div>
+        <div class="job-desc">University studies alongside building products.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Open Source</h2>
+      <div class="cards">
+        <div class="card wide">
+          <div class="card-head">
+            <span class="emoji">🎬</span>
+            <div>
+              <div class="card-name">Actual Units — True-to-Screen Video Quality</div>
+              <div class="card-type">Browser Extension · Firefox, Edge &amp; Chromium</div>
+            </div>
+            <span class="badge oss">Open source</span>
+          </div>
+          <div class="card-desc">
+            Stops "Auto" quality from dropping videos to low resolution: sets the highest quality your
+            screen can actually show, from its height and pixel density, and re-checks on resize,
+            fullscreen and monitor changes. Supports YouTube (incl. embeds), Patreon HLS and Crunchyroll
+            DASH streams, with per-site remembered quality, a Fluent-style UI and no network requests of its own.
+          </div>
+          <div class="card-foot">
+            <span class="chip">TypeScript</span><span class="chip">WebExtensions</span><span class="chip">Manifest V3</span>
+            <span class="links" style="margin-left:auto">
+              <a href="https://github.com/ibo-umbrel/actual_units">GitHub</a><a href="https://addons.mozilla.org/en-US/firefox/addon/actual-units/">Firefox Add-ons</a><a href="https://microsoftedge.microsoft.com/addons/detail/actual-units-smart-vide/mkfafbgdmdcajeebplbojbhoegbpfcob">Edge Add-ons</a>
+            </span>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <div class="card-head">
+            <span class="emoji">🌍</span>
+            <div>
+              <div class="card-name">utranslate</div>
+              <div class="card-type">npm package</div>
+            </div>
+            <span class="badge oss">Open source</span>
+          </div>
+          <div class="card-desc">
+            Lightweight, dependency-free Node.js translation utility built in TypeScript. Translates plain
+            text, batches of strings, files and entire JSON objects such as i18n / locale files.
+          </div>
+          <div class="card-foot">
+            <span class="chip">TypeScript</span><span class="chip">Node.js</span>
+            <span class="links" style="margin-left:auto">
+              <a href="https://github.com/ibo-umbrel/utranslate">GitHub</a><a href="https://www.npmjs.com/package/utranslate">npm</a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Products &amp; Projects</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head">
+            <span class="emoji">☂️</span>
+            <div>
+              <div class="card-name">Umbrella Labs</div>
+              <div class="card-type">Agency</div>
+            </div>
+            <span class="badge">Active</span>
+          </div>
+          <div class="card-desc">Freelance product development agency specializing in web, mobile and automation solutions.</div>
+          <div class="card-foot">
+            <span class="chip">Node.js</span><span class="chip">React</span><span class="chip">Expo</span>
+            <span class="links" style="margin-left:auto"><a href="https://umbrella.com.uz/">umbrella.com.uz</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="emoji">🤖</span>
+            <div>
+              <div class="card-name">Uleveling</div>
+              <div class="card-type">Telegram Bot</div>
+            </div>
+            <span class="badge">Active</span>
+          </div>
+          <div class="card-desc">Brings activity to group chats with word filtering, levels, bonuses and welcome messages.</div>
+          <div class="card-foot">
+            <span class="chip">Node.js</span><span class="chip">Bot API</span>
+            <span class="links" style="margin-left:auto"><a href="https://t.me/ulevelingbot">@ulevelingbot</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="emoji">🟩</span>
+            <div>
+              <div class="card-name">Wordle Mini App</div>
+              <div class="card-type">Telegram Mini App</div>
+            </div>
+            <span class="badge">Active</span>
+          </div>
+          <div class="card-desc">Daily five-letter word puzzle right inside Telegram, built on top of the Uleveling bot.</div>
+          <div class="card-foot">
+            <span class="chip">React</span><span class="chip">TMA</span>
+            <span class="links" style="margin-left:auto"><a href="https://t.me/ulevelingbot/wordle">Telegram</a><a href="https://uleveling.uz">Web</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="emoji">🧟</span>
+            <div>
+              <div class="card-name">Zombie Run</div>
+              <div class="card-type">Game</div>
+            </div>
+            <span class="badge">Active</span>
+          </div>
+          <div class="card-desc">A zombie apocalypse sandbox game, published and playable on itch.io.</div>
+          <div class="card-foot">
+            <span class="chip">Game Dev</span>
+            <span class="links" style="margin-left:auto"><a href="https://iboumbrel.itch.io/zombie-run">itch.io</a></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Portfolio, posts &amp; more: <a href="https://ibo-umbrel.github.io">ibo-umbrel.github.io</a></span>
+      <span>December 2026</span>
+    </div>
+  </main>
+</div>
+</body>
+</html>
