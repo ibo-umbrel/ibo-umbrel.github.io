@@ -30,6 +30,31 @@ Posts written here are cross-posted to Telegram, Discord and X by GitHub Actions
   becomes a player. URL parsing is in `src/lib/video-embed.ts` (add new providers there); the Markdown
   hook is `src/lib/video-embeds-plugin.ts`. Player styles are `.video-embed` in `src/styles/global.css`.
 
+## Keep the site in sync
+
+When you add, change or remove content, update **every** place that shows it in the same change.
+Pages built from `src/data/` and `src/content/` update by themselves (sidebar threads, #welcome,
+#resume, RSS, `/api/*.json`). These copies do not, so check each one:
+
+| What changed | Also update |
+| --- | --- |
+| A project added, removed or changed (name, tagline, links, status, platforms, features) | `cv/cv.html` (its card in *Open Source* or *Products & Projects*), then re-render the PDF (below). Posts that list it in `projects:` and the policy that names it in `project:` (both fail the build when the project is gone). Its privacy policy in `src/content/policies/` if what it stores, sends or needs permission for changed. |
+| A project's links | Give each link a plain-language `note` for the "Get it" popup. The CV card's links. |
+| Profile, skills, experience or socials (`src/data/*.yaml`) | `cv/cv.html` (header, summary, sidebar contact, socials and skills), then re-render the PDF. A contact method people can use for help → `src/data/help.yaml`. |
+| A product release or new feature | Its project page text, its CV card, its privacy policy if data handling changed. Offer to write a post; don't publish one unasked. |
+| A channel renamed, or a button or label that copy refers to (e.g. *Get it*, `#all-projects`, `#help`) | `src/data/help.yaml`, `src/pages/help.astro`, the policies and posts that mention it. |
+
+Re-render the CV PDF from the repo root (headless Chrome, PowerShell), then read the PDF and
+check it is still one page and nothing wraps badly:
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --print-to-pdf="$PWD\public\Ibo-Umbrel-CV.pdf" "file:///$($PWD -replace '\\','/')/cv/cv.html"
+```
+
+Before finishing, search the repo (not `node_modules`, `dist`, `.astro`) for the old name, id and
+URLs of anything renamed or removed, and fix every hit. Write user-facing copy (help, popups,
+policies, project pages) for everyday users, not developers.
+
 ## Rules
 
 - **Content is data.** Personal info lives in `src/data/*.yaml`, projects and posts in
