@@ -2,7 +2,7 @@
 /** A project rendered as a Discord rich embed with a link preview and link buttons. */
 import { Image } from 'astro:assets';
 import LinkIcon from './LinkIcon.astro';
-import { getProjectPreview, PROJECT_KINDS, type Project } from '@/lib/content';
+import { entryHref, getProjectPreview, PROJECT_KINDS, type Project } from '@/lib/content';
 
 interface Props {
   project: Project;
@@ -26,7 +26,7 @@ const accent: Record<string, string> = {
         <span>{PROJECT_KINDS[kind].label} · {type}{status !== 'active' && ` · ${status}`}</span>
       </p>
       <h3 class="title">
-        <a href={`/projects/${project.id}`}><span aria-hidden="true">{emoji}</span> {name}</a>
+        <a href={entryHref(project)}><span aria-hidden="true">{emoji}</span> {name}</a>
       </h3>
       <p class="desc">{tagline}</p>
       {
@@ -40,7 +40,7 @@ const accent: Record<string, string> = {
     </div>
     {
       preview && (
-        <a class:list={['preview', preview.large ? 'large' : 'thumb']} href={`/projects/${project.id}`} tabindex="-1">
+        <a class:list={['preview', preview.large ? 'large' : 'thumb']} href={entryHref(project)} tabindex="-1">
           {typeof preview.src === 'string' ? (
             <img src={preview.src} alt={previewAlt} loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />
           ) : (

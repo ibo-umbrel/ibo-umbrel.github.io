@@ -9,10 +9,10 @@ featured: true
 order: 2
 stack: [TypeScript, WebExtensions, Manifest V3]
 links:
-  - { label: GitHub, url: "https://github.com/ibo-umbrel/actual_units" }
-  - { label: Firefox Add-ons, url: "https://addons.mozilla.org/en-US/firefox/addon/actual-units/" }
-  - { label: Edge Add-ons, url: "https://microsoftedge.microsoft.com/addons/detail/actual-units-smart-vide/mkfafbgdmdcajeebplbojbhoegbpfcob" }
-  - { label: Releases, url: "https://github.com/ibo-umbrel/actual_units/releases" }
+  - { label: GitHub, url: "https://github.com/ibo-umbrel/actual_units", note: "Source code, for developers" }
+  - { label: Firefox Add-ons, url: "https://addons.mozilla.org/en-US/firefox/addon/actual-units/", note: "Add it to Firefox" }
+  - { label: Edge Add-ons, url: "https://microsoftedge.microsoft.com/addons/detail/actual-units-smart-vide/mkfafbgdmdcajeebplbojbhoegbpfcob", note: "Add it to Microsoft Edge" }
+  - { label: Releases, url: "https://github.com/ibo-umbrel/actual_units/releases", note: "Download files to install by hand" }
 ---
 
 A browser extension for Firefox and Chromium browsers that sets video quality to the highest

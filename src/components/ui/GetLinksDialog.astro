@@ -1,0 +1,221 @@
+---
+/**
+ * "Get it" popup for a project: one big button per link (stores first, code links last).
+ * Opens on its own when a visitor lands on the page from outside the site (e.g. a social post);
+ * any element with `data-open-get-links` reopens it.
+ */
+import Icon from './Icon.astro';
+import LinkIcon from './LinkIcon.astro';
+import { iconForUrl, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { name, tagline, emoji, links } = project.data;
+
+// Stores and downloads first; source code (GitHub) last, for regular users.
+const isCodeLink = (url: string) => iconForUrl(url) === 'github';
+const sortedLinks = [...links.filter((l) => !isCodeLink(l.url)), ...links.filter((l) => isCodeLink(l.url))];
+const titleId = `get-links-${project.id}`;
+---
+<dialog class="get-links" aria-labelledby={titleId}>
+  <div class="panel">
+    <button type="button" class="close" data-close-get-links aria-label="Close">
+      <Icon name="close" size={20} />
+    </button>
+    <p class="emoji" aria-hidden="true">{emoji}</p>
+    <h2 id={titleId}>Get {name}</h2>
+    <p class="tagline">{tagline}</p>
+    <ul class="links">
+      {
+        sortedLinks.map((link) => (
+          <li>
+            <a class:list={['link', { code: isCodeLink(link.url) }]} href={link.url} target="_blank" rel="noopener">
+              <LinkIcon url={link.url} size={24} />
+              <span class="text">
+                <span class="label">{link.label}</span>
+                {link.note && <span class="note">{link.note}</span>}
+              </span>
+              <Icon name="external" size={16} class="arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="help">Need help? See <a href="/help">#help</a>.</p>
+  </div>
+</dialog>
+
+<script>
+  /** True only for the first page of a visit: ClientRouter navigations inside the site don't count. */
+  let isFirstPageOfVisit = true;
+
+  function cameFromThisSite(): boolean {
+    try {
+      return document.referrer !== '' && new URL(document.referrer).origin === location.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * This script can first load after a ClientRouter navigation from a page without it, so the flag
+   * alone isn't enough: the page must also be the one the browser loaded in full.
+   */
+  function isFullPageLoad(): boolean {
+    const [entry] = performance.getEntriesByType('navigation');
+    return !entry || entry.name === location.href;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const shouldAutoOpen = isFirstPageOfVisit && isFullPageLoad() && !cameFromThisSite();
+    isFirstPageOfVisit = false;
+
+    const dialog = document.querySelector<HTMLDialogElement>('dialog.get-links');
+    if (!dialog) return;
+
+    document.querySelectorAll('[data-open-get-links]').forEach((button) => {
+      button.addEventListener('click', () => dialog.showModal());
+    });
+    dialog.querySelector('[data-close-get-links]')?.addEventListener('click', () => dialog.close());
+    // A click on the dialog element itself is a click on the backdrop around the panel.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    if (shouldAutoOpen) dialog.showModal();
+  });
+</script>
+
+<style>
+  .get-links {
+    width: min(100% - 32px, 420px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-floating);
+    color: var(--text-normal);
+    box-shadow: var(--shadow);
+  }
+  .get-links::backdrop {
+    background: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .get-links[open] {
+    animation: pop-in 0.18s ease-out;
+  }
+  .get-links[open]::backdrop {
+    animation: fade-in 0.18s ease-out;
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .get-links[open],
+    .get-links[open]::backdrop {
+      animation: none;
+    }
+  }
+  .panel {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 28px 20px 20px;
+    text-align: center;
+  }
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--bg-hover);
+    color: var(--text-header);
+  }
+  .emoji {
+    margin: 0;
+    font-size: 40px;
+    line-height: 1;
+  }
+  h2 {
+    margin: 4px 0 0;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--text-header);
+  }
+  .tagline {
+    margin: 0 0 8px;
+    color: var(--text-subtle);
+  }
+  .links {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--blurple);
+    color: #fff;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+  .link:hover {
+    background: var(--blurple-hover);
+    text-decoration: none;
+  }
+  .link.code {
+    background: var(--background-mod-normal);
+    color: var(--text-strong);
+  }
+  .link.code:hover {
+    background: var(--background-mod-strong);
+  }
+  .text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .label {
+    font-weight: 600;
+  }
+  .note {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .link :global(.arrow) {
+    flex: none;
+    opacity: 0.7;
+  }
+  .help {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+</style>

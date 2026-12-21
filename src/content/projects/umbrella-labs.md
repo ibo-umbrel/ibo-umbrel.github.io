@@ -9,7 +9,7 @@ featured: true
 order: 1
 stack: [Node.js, React, React Native, Expo, Telegram]
 links:
-  - { label: Website, url: "https://umbrella.com.uz/" }
+  - { label: Website, url: "https://umbrella.com.uz/", note: "Visit the agency's website" }
 ---
 
 Freelance product development agency specializing in web, mobile, and automation

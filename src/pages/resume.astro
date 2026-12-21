@@ -6,7 +6,7 @@
 import AppLayout from '@/layouts/AppLayout.astro';
 import Icon from '@/components/ui/Icon.astro';
 import LinkIcon from '@/components/ui/LinkIcon.astro';
-import { getExperience, getProfile, getProjects, getSkills, getSocials, PROJECT_KINDS } from '@/lib/content';
+import { entryHref, getExperience, getProfile, getProjects, getSkills, getSocials, PROJECT_KINDS } from '@/lib/content';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -101,7 +101,7 @@ function formatFileSize(bytes: number) {
             <div class="entry-head">
               <strong class="project-name">
                 {p.data.links[0] && <LinkIcon url={p.data.links[0].url} size={18} />}
-                <a href={`/projects/${p.id}`}>{p.data.name}</a>
+                <a href={entryHref(p)}>{p.data.name}</a>
               </strong>
               <span>{PROJECT_KINDS[p.data.kind].label} · {p.data.type}</span>
             </div>

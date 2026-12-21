@@ -16,6 +16,8 @@ export const PLATFORMS = ['telegram', 'discord', 'x'] as const;
 const link = z.object({
   label: z.string(),
   url: z.url(),
+  /** Short plain-language hint shown under the label in the "Get it" popup, e.g. "For Firefox". */
+  note: z.string().optional(),
 });
 
 const posts = defineCollection({

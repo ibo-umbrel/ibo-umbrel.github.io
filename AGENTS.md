@@ -20,7 +20,8 @@ Posts written here are cross-posted to Telegram, Discord and X by GitHub Actions
 
 - `src/content/posts/` → #posts, a Discord forum channel: `ForumChannel.astro` (search + tags) and `ForumPost.astro` (card). Use `entryHref()` from
   `src/lib/content.ts` for thread URLs, never hard-coded `/posts/...`.
-- `src/content/projects/` → the project channels.
+- `src/content/projects/` → the project channels, and threads under #all-projects at `/projects/<id>`. A project's
+  `links` (with an optional plain-language `note`) fill the "Get it" popup (`GetLinksDialog.astro`) on its page.
 - `src/content/policies/` → #privacy-policy, one thread per product at `/privacy/<id>`.
 - Images used by content go in `src/assets/images/` as `.webp`, referenced by relative path from the
   Markdown file or frontmatter (`image()` fields such as a project's `preview`), so Astro optimizes

@@ -5,6 +5,8 @@ import AppLayout from '@/layouts/AppLayout.astro';
 import Message from '@/components/ui/Message.astro';
 import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
 import PostMessage from '@/components/ui/PostMessage.astro';
+import GetLinksDialog from '@/components/ui/GetLinksDialog.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { getPosts, getProjects, PROJECT_KINDS, type Project } from '@/lib/content';
 
 export const getStaticPaths = (async () =>
@@ -13,11 +15,26 @@ export const getStaticPaths = (async () =>
 const { project } = Astro.props as { project: Project };
 const { Content } = await render(project);
 const related = (await getPosts()).filter((p) => p.data.projects.some((ref) => ref.id === project.id));
-const { name, tagline, kind } = project.data;
+const { name, tagline, kind, links } = project.data;
 ---
-<AppLayout title={name} description={tagline} channel={PROJECT_KINDS[kind].channel} topic={`${name} — ${tagline}`}>
+<AppLayout
+  title={name}
+  description={tagline}
+  channel={name}
+  icon="thread"
+  parent={{ name: 'all-projects', href: '/projects', icon: 'hash' }}
+  topic={tagline}
+>
   <nav class="crumbs"><a href={`/projects/kind/${kind}`}>← #{PROJECT_KINDS[kind].channel}</a></nav>
   <Message eager date={project.data.started}>
+    {
+      links.length > 0 && (
+        <button type="button" class="get-it" data-open-get-links>
+          <Icon name="external" size={18} />
+          Get it
+        </button>
+      )
+    }
     <ProjectEmbed project={project} />
     <div class="prose details"><Content /></div>
   </Message>
@@ -29,12 +46,32 @@ const { name, tagline, kind } = project.data;
       </>
     )
   }
+  {links.length > 0 && <GetLinksDialog project={project} />}
 </AppLayout>
 
 <style>
   .crumbs {
     padding: 16px 16px 0;
     font-size: 14px;
+  }
+  .get-it {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin: 4px 0 8px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--blurple);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .get-it:hover {
+    background: var(--blurple-hover);
   }
   .details {
     max-width: 720px;

@@ -24,10 +24,10 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 /** Page that lists each thread collection; its threads live under it. */
-const THREAD_ROUTES = { posts: '/posts', policies: '/privacy' } as const;
+const THREAD_ROUTES = { posts: '/posts', policies: '/privacy', projects: '/projects' } as const;
 
-/** Page URL of a thread: /posts/<id>, /privacy/<id>. */
-export const entryHref = (entry: Post | Policy) => `${THREAD_ROUTES[entry.collection]}/${entry.id}`;
+/** Page URL of a thread: /posts/<id>, /privacy/<id>, /projects/<id>. */
+export const entryHref = (entry: Post | Policy | Project) => `${THREAD_ROUTES[entry.collection]}/${entry.id}`;
 
 /** Privacy policies, sorted by title. */
 export async function getPolicies(): Promise<Policy[]> {

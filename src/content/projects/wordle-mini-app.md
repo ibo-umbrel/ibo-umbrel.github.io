@@ -8,8 +8,8 @@ status: active
 order: 3
 stack: [React, Telegram Mini Apps]
 links:
-  - { label: Play in Telegram, url: "https://t.me/ulevelingbot/wordle" }
-  - { label: Play in Web, url: "https://uleveling.uz" }
+  - { label: Play in Telegram, url: "https://t.me/ulevelingbot/wordle", note: "Play inside Telegram" }
+  - { label: Play in Web, url: "https://uleveling.uz", note: "Play in your browser" }
 ---
 
 A free, web-based daily word puzzle: guess the hidden five-letter word in six

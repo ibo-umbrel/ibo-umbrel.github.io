@@ -1,45 +1,45 @@
 # Ways to get help, shown on /help. Lower `order` comes first.
 # `via` is "email" (the address in profile.yaml) or a key from socials.yaml, so links live in one place.
-discord:
-  via: discord
-  title: Ask in the Discord server
-  bestFor: Quick questions, help with my products, and chatting with other users.
-  steps:
-    - Join the server with the button below.
-    - Read the rules and pick the channel that fits your question.
-    - Post your question with as much detail as you can. Someone (often me) will answer there.
-  order: 1
-github:
-  via: github
-  title: Open a GitHub issue
-  bestFor: Bug reports and feature requests for my open source projects and packages.
-  steps:
-    - Find the project in #all-projects and open its GitHub repository.
-    - Go to the Issues tab and search first, your problem may already be reported.
-    - If not, click "New issue" and describe what happened, what you expected, and how to reproduce it.
-  order: 2
+# Written for everyday users: no developer words, the most common apps first.
 email:
   via: email
   title: Send me an email
-  bestFor: Private matters, business inquiries, and anything you can't share publicly.
+  bestFor: Any question or problem, including private ones.
   steps:
-    - Write to the address below, or copy it with the button.
-    - Put the product or topic in the subject line.
-    - Attach screenshots or logs if they help explain the problem.
-  order: 3
+    - Write to the address below, or press "Copy email" and paste it into your email app.
+    - Tell me which app, extension or game it's about.
+    - Add a screenshot if you can, it helps a lot.
+  order: 1
 telegram:
   via: telegram
   title: Message me on Telegram
-  bestFor: Direct messages when you'd rather chat one to one.
+  bestFor: Quick questions if you use Telegram.
   steps:
-    - Open my Telegram profile with the button below.
-    - Send one message with your whole question instead of just "hi".
-  order: 4
+    - Press the button below to open my Telegram.
+    - Send your whole question in one message, not just "hi".
+  order: 2
+discord:
+  via: discord
+  title: Ask in the Discord server
+  bestFor: Questions, ideas, and talking with other people who use my apps.
+  steps:
+    - Press the button below to join the server.
+    - Find the channel that fits your question and post it there.
+  order: 3
 x:
   via: x
-  title: DM me on X
-  bestFor: Short questions and quick feedback.
+  title: Send me a message on X
+  bestFor: Short questions and feedback.
   steps:
-    - Open my X profile and send a direct message.
-    - Keep it short, and switch to email or Discord if it needs more detail.
+    - Open my X profile and press the message button.
+    - Keep it short. For bigger problems, email works better.
+  order: 4
+github:
+  via: github
+  title: Report a bug on GitHub
+  bestFor: If you have a GitHub account, this is the best place to report bugs and suggest features.
+  steps:
+    - Open the app's page here, press "Get it", then open its GitHub link.
+    - Open the "Issues" section and press "New issue".
+    - Say what went wrong and what you were doing when it happened.
   order: 5

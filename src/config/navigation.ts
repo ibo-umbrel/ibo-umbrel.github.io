@@ -11,7 +11,7 @@ export interface Channel {
   /** Open in a new tab (non-page resources like the RSS feed). */
   newTab?: boolean;
   /** List entries of a collection under this channel as Discord-style threads. */
-  threads?: { source: 'posts' | 'policies'; limit: number };
+  threads?: { source: 'posts' | 'policies' | 'projects'; limit: number };
 }
 
 export interface Category {
@@ -40,7 +40,7 @@ export const NAVIGATION: Category[] = [
   {
     label: 'Projects',
     channels: [
-      { name: 'all-projects', href: '/projects', icon: 'hash', matchPrefix: true },
+      { name: 'all-projects', href: '/projects', icon: 'hash', matchPrefix: true, threads: { source: 'projects', limit: 20 } },
       { name: 'open-source', href: '/projects/kind/open-source', icon: 'hash' },
       { name: 'packages', href: '/projects/kind/package', icon: 'hash' },
       { name: 'personal-projects', href: '/projects/kind/personal', icon: 'hash' },

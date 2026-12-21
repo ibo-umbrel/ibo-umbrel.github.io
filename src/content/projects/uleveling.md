@@ -8,7 +8,7 @@ status: active
 order: 2
 stack: [Node.js, Telegram Bot API]
 links:
-  - { label: Open in Telegram, url: "https://t.me/ulevelingbot" }
+  - { label: Open in Telegram, url: "https://t.me/ulevelingbot", note: "Add the bot in Telegram" }
 ---
 
 Brings activity to group chats with word filtering, levels, bonuses, and welcome
