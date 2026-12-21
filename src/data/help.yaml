@@ -1,0 +1,45 @@
+# Ways to get help, shown on /help. Lower `order` comes first.
+# `via` is "email" (the address in profile.yaml) or a key from socials.yaml, so links live in one place.
+discord:
+  via: discord
+  title: Ask in the Discord server
+  bestFor: Quick questions, help with my products, and chatting with other users.
+  steps:
+    - Join the server with the button below.
+    - Read the rules and pick the channel that fits your question.
+    - Post your question with as much detail as you can. Someone (often me) will answer there.
+  order: 1
+github:
+  via: github
+  title: Open a GitHub issue
+  bestFor: Bug reports and feature requests for my open source projects and packages.
+  steps:
+    - Find the project in #all-projects and open its GitHub repository.
+    - Go to the Issues tab and search first, your problem may already be reported.
+    - If not, click "New issue" and describe what happened, what you expected, and how to reproduce it.
+  order: 2
+email:
+  via: email
+  title: Send me an email
+  bestFor: Private matters, business inquiries, and anything you can't share publicly.
+  steps:
+    - Write to the address below, or copy it with the button.
+    - Put the product or topic in the subject line.
+    - Attach screenshots or logs if they help explain the problem.
+  order: 3
+telegram:
+  via: telegram
+  title: Message me on Telegram
+  bestFor: Direct messages when you'd rather chat one to one.
+  steps:
+    - Open my Telegram profile with the button below.
+    - Send one message with your whole question instead of just "hi".
+  order: 4
+x:
+  via: x
+  title: DM me on X
+  bestFor: Short questions and quick feedback.
+  steps:
+    - Open my X profile and send a direct message.
+    - Keep it short, and switch to email or Discord if it needs more detail.
+  order: 5

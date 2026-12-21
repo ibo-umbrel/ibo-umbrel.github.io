@@ -1,0 +1,154 @@
+---
+/** Every way to reach me for help and support, with steps for each (src/data/help.yaml). */
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import Message from '@/components/ui/Message.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CopyButton from '@/components/react/CopyButton';
+import { getHelpChannels } from '@/lib/content';
+
+const channels = await getHelpChannels();
+---
+<AppLayout
+  title="Help & Support"
+  description="All the ways to get help with my projects and products, and how to use each one."
+  channel="help"
+  icon="help"
+  topic="Need help? Here's how to reach me."
+>
+  <ChannelIntro channel="help" icon="help" title="Need help?">
+    Questions, bugs, feedback or anything else: here are all the ways to reach me and how to use each one.
+  </ChannelIntro>
+
+  <Message badge="Pinned" eager>
+    <div class="prose">
+      <p><strong>Before you reach out</strong>, include these so I can help faster:</p>
+      <ol>
+        <li>Which project or product it's about, and its version if it has one.</li>
+        <li>What you did, what you expected, and what happened instead.</li>
+        <li>Your browser or device and OS, if it's an app or extension.</li>
+        <li>Screenshots or error messages, if you have any.</li>
+      </ol>
+    </div>
+  </Message>
+
+  <Message>
+    <p class="lead">Pick whichever fits your question best 👇</p>
+  </Message>
+
+  {
+    channels.map((ch) => (
+      <Message compact data-help={ch.id}>
+        <article class="embed" aria-labelledby={`help-${ch.id}`}>
+          <p class="provider">
+            <Icon name={ch.icon} size={16} />
+            <span>{ch.label} · {ch.handle}</span>
+          </p>
+          <h3 class="title" id={`help-${ch.id}`}>{ch.title}</h3>
+          <div class="field">
+            <span class="field-name">Best for</span>
+            <span>{ch.bestFor}</span>
+          </div>
+          <div class="field">
+            <span class="field-name">How to</span>
+            <ol class="steps">
+              {ch.steps.map((step) => <li>{step}</li>)}
+            </ol>
+          </div>
+        </article>
+        <div class="buttons">
+          <a class="btn" href={ch.url} target={ch.email ? undefined : '_blank'} rel={ch.email ? undefined : 'noopener'}>
+            <Icon name={ch.icon} size={16} />
+            {ch.email ? `Email ${ch.email}` : `Open ${ch.label}`}
+          </a>
+          {ch.email && <CopyButton client:idle value={ch.email} label="Copy email" text="Copy email" className="btn" />}
+        </div>
+      </Message>
+    ))
+  }
+
+  <div class="more"><a href="/">← Back to #welcome</a></div>
+</AppLayout>
+
+<style>
+  .lead {
+    margin: 0;
+  }
+  .embed {
+    display: grid;
+    gap: 8px;
+    max-width: 520px;
+    margin-top: 6px;
+    padding: 12px 16px 16px 12px;
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--blurple);
+    border-radius: var(--radius-sm);
+    background: var(--bg-embed);
+  }
+  .provider {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-header);
+  }
+  .field {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .field-name {
+    font-weight: 600;
+    color: var(--text-header);
+  }
+  .steps {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .steps li + li {
+    margin-top: 2px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+  /* :global so the React CopyButton gets the same look. */
+  .buttons :global(.btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 2px 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--background-mod-normal);
+    color: var(--text-strong);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .buttons :global(.btn:hover) {
+    background: var(--background-mod-strong);
+    text-decoration: none;
+  }
+  .more {
+    padding: 16px 16px 32px 72px;
+    font-size: 14px;
+  }
+  @media (max-width: 599px) {
+    .more {
+      padding-left: 16px;
+    }
+  }
+</style>

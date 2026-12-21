@@ -5,7 +5,7 @@
 export interface Channel {
   name: string;
   href: string;
-  icon?: 'hash' | 'rss' | 'doc' | 'pin' | 'forum';
+  icon?: 'hash' | 'rss' | 'doc' | 'pin' | 'forum' | 'help';
   /** Highlight this channel for any path starting with `href`. */
   matchPrefix?: boolean;
   /** Open in a new tab (non-page resources like the RSS feed). */
@@ -33,6 +33,7 @@ export const NAVIGATION: Category[] = [
     channels: [
       { name: 'welcome', href: '/', icon: 'hash' },
       { name: 'resume', href: '/resume', icon: 'doc' },
+      { name: 'help', href: '/help', icon: 'help' },
     ],
   },
   {

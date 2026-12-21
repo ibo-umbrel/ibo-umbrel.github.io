@@ -48,6 +48,39 @@ export async function getExperience() {
   return (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 }
 
+export interface HelpChannel {
+  id: string;
+  title: string;
+  bestFor: string;
+  steps: string[];
+  icon: string;
+  /** Platform name, e.g. "Discord" or "Email". */
+  label: string;
+  /** Handle or address shown next to the label. */
+  handle: string;
+  url: string;
+  /** Set for email, so the page can offer a copy button. */
+  email?: string;
+}
+
+/** Ways to get help (src/data/help.yaml), with links resolved from the profile and socials. */
+export async function getHelpChannels(): Promise<HelpChannel[]> {
+  const profile = await getProfile();
+  const entries = (await getCollection('help')).sort((a, b) => a.data.order - b.data.order);
+  return Promise.all(
+    entries.map(async ({ id, data }) => {
+      const { via, ...text } = data;
+      if (via === 'email') {
+        const url = `mailto:${profile.email}`;
+        return { id, ...text, icon: 'mail', label: 'Email', handle: profile.email, url, email: profile.email };
+      }
+      const social = await getEntry(via);
+      if (!social) throw new Error(`src/data/help.yaml: "${id}" points to unknown social "${via.id}"`);
+      return { id, ...text, icon: social.data.icon, label: social.data.label, handle: social.data.handle, url: social.data.url };
+    }),
+  );
+}
+
 export function getAllTags(posts: Post[]): string[] {
   return [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 }

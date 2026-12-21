@@ -2,7 +2,7 @@
  * Single source of truth for all content schemas.
  *
  *  - Long-form content (posts, projects) lives as Markdown in src/content/<collection>/.
- *  - Structured data (profile, socials, skills, experience) lives as YAML in src/data/.
+ *  - Structured data (profile, socials, skills, experience, help) lives as YAML in src/data/.
  *
  * Every field is validated at build time, so a typo fails CI instead of shipping.
  */
@@ -125,4 +125,16 @@ const experience = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, profile, socials, skills, experience };
+const help = defineCollection({
+  loader: file('src/data/help.yaml'),
+  schema: z.object({
+    /** "email" for the profile email, otherwise a key from socials.yaml. */
+    via: z.union([z.literal('email'), reference('socials')]),
+    title: z.string(),
+    bestFor: z.string(),
+    steps: z.array(z.string()).min(1),
+    order: z.number().default(100),
+  }),
+});
+
+export const collections = { posts, projects, profile, socials, skills, experience, help };
