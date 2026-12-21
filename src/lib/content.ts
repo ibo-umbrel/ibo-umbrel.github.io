@@ -7,6 +7,7 @@ import type { ImageMetadata } from 'astro';
 import { getLinkPreview } from './link-preview';
 
 export type Post = CollectionEntry<'posts'>;
+export type Policy = CollectionEntry<'policies'>;
 export type Project = CollectionEntry<'projects'>;
 export type ProjectKind = Project['data']['kind'];
 
@@ -22,8 +23,16 @@ export async function getPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-/** Page URL of a forum thread: /posts/<id>. */
-export const entryHref = (entry: Post) => `/${entry.collection}/${entry.id}`;
+/** Page that lists each thread collection; its threads live under it. */
+const THREAD_ROUTES = { posts: '/posts', policies: '/privacy' } as const;
+
+/** Page URL of a thread: /posts/<id>, /privacy/<id>. */
+export const entryHref = (entry: Post | Policy) => `${THREAD_ROUTES[entry.collection]}/${entry.id}`;
+
+/** Privacy policies, sorted by title. */
+export async function getPolicies(): Promise<Policy[]> {
+  return (await getCollection('policies')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+}
 
 export async function getProjects(kind?: ProjectKind): Promise<Project[]> {
   const projects = await getCollection('projects', ({ data }) => !kind || data.kind === kind);

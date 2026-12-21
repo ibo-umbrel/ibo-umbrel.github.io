@@ -11,7 +11,7 @@ export interface Channel {
   /** Open in a new tab (non-page resources like the RSS feed). */
   newTab?: boolean;
   /** List entries of a collection under this channel as Discord-style threads. */
-  threads?: { source: 'posts'; limit: number };
+  threads?: { source: 'posts' | 'policies'; limit: number };
 }
 
 export interface Category {
@@ -34,6 +34,7 @@ export const NAVIGATION: Category[] = [
       { name: 'welcome', href: '/', icon: 'hash' },
       { name: 'resume', href: '/resume', icon: 'doc' },
       { name: 'help', href: '/help', icon: 'help' },
+      { name: 'privacy-policy', href: '/privacy', icon: 'forum', matchPrefix: true, threads: { source: 'policies', limit: 10 } },
     ],
   },
   {

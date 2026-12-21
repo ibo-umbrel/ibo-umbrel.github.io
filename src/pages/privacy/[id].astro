@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, getEntry } from 'astro:content';
+import AppLayout from '@/layouts/AppLayout.astro';
+import Message from '@/components/ui/Message.astro';
+import ProjectEmbed from '@/components/ui/ProjectEmbed.astro';
+import { formatLongDate, getPolicies, type Policy } from '@/lib/content';
+
+export const getStaticPaths = (async () =>
+  (await getPolicies()).map((policy) => ({ params: { id: policy.id }, props: { policy } }))) satisfies GetStaticPaths;
+
+const { policy } = Astro.props as { policy: Policy };
+const { Content } = await render(policy);
+const { title, description, effective, project: projectRef } = policy.data;
+const project = projectRef ? await getEntry(projectRef) : undefined;
+---
+<AppLayout title={title} description={description} channel={title} icon="thread" parent={{ name: 'privacy-policy', href: '/privacy', icon: 'forum' }} showMembers={false}>
+  <nav class="crumbs"><a href="/privacy">← Back to privacy policies</a></nav>
+  <Message eager as="article" date={effective}>
+    <header class="head">
+      <h2>{title}</h2>
+      <p class="sub">Effective {formatLongDate(effective)}</p>
+    </header>
+    <div class="prose"><Content /></div>
+    {project && <div class="project"><ProjectEmbed project={project} /></div>}
+  </Message>
+  <div class="end"></div>
+</AppLayout>
+
+<style>
+  .crumbs {
+    padding: 16px 16px 0;
+    font-size: 14px;
+  }
+  .head h2 {
+    margin: 4px 0 2px;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--text-header);
+  }
+  .sub {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .prose {
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .project {
+    margin-top: 16px;
+  }
+  .end {
+    height: 48px;
+  }
+</style>

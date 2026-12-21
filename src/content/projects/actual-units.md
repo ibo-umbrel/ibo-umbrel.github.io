@@ -26,8 +26,10 @@ when you move the window to another monitor.
 
 - **YouTube:** sets and keeps the quality, on watch pages and on YouTube videos embedded in other sites.
 - **Patreon:** limits the HLS stream to what your screen can show and adds a quality button to the video.
-- **Crunchyroll:** on the way.
+- **Crunchyroll:** limits the episode's DASH stream the same way, with the same quality button.
 - **Other sites:** shows the recommended quality in the popup.
 
+A quality you pick with the quality button is remembered per site, so later videos start with it.
 The popup and settings page follow the Windows 11 (Fluent) look with light and dark themes.
-Settings sync across devices, and the extension makes no network requests of its own.
+Settings sync across devices, and the extension makes no network requests of its own
+([privacy policy](/privacy/actual-units)).

@@ -1,0 +1,88 @@
+---
+/** #privacy-policy: one thread per product's privacy policy (src/content/policies). */
+import AppLayout from '@/layouts/AppLayout.astro';
+import ChannelIntro from '@/components/ui/ChannelIntro.astro';
+import Message from '@/components/ui/Message.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { entryHref, formatLongDate, getPolicies } from '@/lib/content';
+
+const policies = await getPolicies();
+---
+<AppLayout
+  title="Privacy Policies"
+  description="Privacy policies of my products: what data they use and what they don't."
+  channel="privacy-policy"
+  icon="forum"
+  topic="Privacy policies of my products, one thread each"
+>
+  <ChannelIntro channel="privacy-policy" icon="forum">
+    What my products do with your data, one thread per product. Questions? Ask in <a href="/help">#help</a>.
+  </ChannelIntro>
+
+  {
+    policies.length === 0 ? (
+      <p class="empty">No policies yet.</p>
+    ) : (
+      <Message eager>
+        <ul class="list">
+          {policies.map((policy) => (
+            <li>
+              <a class="thread" href={entryHref(policy)}>
+                <Icon name="thread" size={20} />
+                <span class="text">
+                  <span class="title">{policy.data.title}</span>
+                  <span class="meta">{policy.data.description} · Effective {formatLongDate(policy.data.effective)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Message>
+    )
+  }
+  <div class="end"></div>
+</AppLayout>
+
+<style>
+  .list {
+    display: grid;
+    gap: 8px;
+    max-width: 640px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .thread {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-embed);
+    color: var(--text-muted);
+  }
+  .thread:hover {
+    background: var(--bg-hover);
+    text-decoration: none;
+  }
+  .text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .title {
+    font-weight: 600;
+    color: var(--text-header);
+  }
+  .meta {
+    font-size: 14px;
+  }
+  .empty {
+    margin: 16px;
+    color: var(--text-muted);
+  }
+  .end {
+    height: 48px;
+  }
+</style>

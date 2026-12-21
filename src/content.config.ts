@@ -1,7 +1,7 @@
 /**
  * Single source of truth for all content schemas.
  *
- *  - Long-form content (posts, projects) lives as Markdown in src/content/<collection>/.
+ *  - Long-form content (posts, projects, policies) lives as Markdown in src/content/<collection>/.
  *  - Structured data (profile, socials, skills, experience, help) lives as YAML in src/data/.
  *
  * Every field is validated at build time, so a typo fails CI instead of shipping.
@@ -64,6 +64,19 @@ const projects = defineCollection({
     /** Local screenshot (e.g. ../../assets/images/projects/foo.webp) that replaces the fetched preview. */
     preview: image().optional(),
     started: z.coerce.date().optional(),
+  }),
+});
+
+/** Privacy policies of my products, shown as threads in #privacy-policy. */
+const policies = defineCollection({
+  loader: glob({ base: './src/content/policies', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string().max(120),
+    description: z.string().max(300),
+    /** The product this policy covers (by file id, e.g. "actual-units"). */
+    project: reference('projects').optional(),
+    /** Date this version took effect. */
+    effective: z.coerce.date(),
   }),
 });
 
@@ -137,4 +150,4 @@ const help = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, profile, socials, skills, experience, help };
+export const collections = { posts, projects, profile, socials, skills, experience, help, policies };
