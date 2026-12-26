@@ -1,17 +1,14 @@
 ---
 title: Hello, world — this is my hub
-description: Everything I build and write now starts here, then goes out to every platform.
+description: Everything I build and write now lives here, on my own site.
 date: 2026-11-28
 tags: [meta, announcement]
 pinned: true
-crosspost:
-  text: "New home on the web 🏠 Projects, resume and posts, all in one place. Everything I post starts here first."
 ---
 
 Hey 👋 I'm **Ibo**, a full-stack developer trying to have fun.
 
-This site is my one big social hub. From now on, every post starts here as a
-Markdown file, then gets shared to Telegram, Discord, X and the rest.
+This site is my one big social hub. From now on, all my posts live here.
 
 ## What lives here
 

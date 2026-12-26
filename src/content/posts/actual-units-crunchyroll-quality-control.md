@@ -4,8 +4,6 @@ description: actual units now controls video quality on crunchyroll, with the sa
 date: 2026-12-21
 tags: [browser-extension, crunchyroll, release]
 projects: [actual-units]
-crosspost:
-  enabled: false
 ---
 
 actual units now works on crunchyroll 🎉

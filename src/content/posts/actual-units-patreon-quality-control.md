@@ -4,8 +4,6 @@ description: actual units now controls video quality on patreon, with a quality 
 date: 2026-12-09
 tags: [browser-extension, patreon, release]
 projects: [actual-units]
-crosspost:
-  enabled: false
 ---
 
 actual units v1.0.1 is out, and it now works on patreon 🎉

@@ -10,9 +10,6 @@ import { defineCollection, reference } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** Platforms we can cross-post to. Keep in sync with scripts/crosspost/adapters. */
-export const PLATFORMS = ['telegram', 'discord', 'x'] as const;
-
 const link = z.object({
   label: z.string(),
   url: z.url(),
@@ -32,14 +29,6 @@ const posts = defineCollection({
     pinned: z.boolean().default(false),
     /** Projects this post talks about (by file id, e.g. "utranslate"). */
     projects: z.array(reference('projects')).default([]),
-    crosspost: z
-      .object({
-        enabled: z.boolean().default(false),
-        platforms: z.array(z.enum(PLATFORMS)).default([...PLATFORMS]),
-        /** Override the generated short text (used for X and as the teaser elsewhere). */
-        text: z.string().optional(),
-      })
-      .default({ enabled: false, platforms: [...PLATFORMS] }),
   }),
 });
 

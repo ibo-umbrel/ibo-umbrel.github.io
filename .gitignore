@@ -12,7 +12,6 @@ pnpm-debug.log*
 # env
 .env
 .env.*
-!.env.example
 
 # os / editor
 .DS_Store
@@ -20,3 +19,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Playwright MCP output
+.playwright-mcp/

@@ -4,8 +4,6 @@ description: The actual units browser extension is now on firefox and microsoft 
 date: 2026-12-05
 tags: [browser-extension, firefox, release]
 projects: [actual-units]
-crosspost:
-  enabled: false
 ---
 
 actual units is now on firefox 🎉

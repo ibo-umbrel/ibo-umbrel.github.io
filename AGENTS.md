@@ -6,7 +6,6 @@ Guidance for AI coding agents working in this repo. Humans: see README.md.
 
 Personal social hub for Ibo Umbrel: portfolio + resume + blog, Discord-styled, built
 with **Astro 7 + React 19**, deployed to GitHub Pages (`https://ibo-umbrel.github.io`, no `base`).
-Posts written here are cross-posted to Telegram, Discord and X by GitHub Actions.
 
 ## Commands
 
@@ -14,7 +13,6 @@ Posts written here are cross-posted to Telegram, Discord and X by GitHub Actions
 - `pnpm check`: astro check (types + content schemas). Run before finishing.
 - `pnpm build`: static build to `dist/`
 - `pnpm new:post "Title"` / `pnpm new:project`: scaffold content
-- `pnpm crosspost --site dist <post-id>`: dry-run cross-post preview after a build
 
 ## Content
 
@@ -42,6 +40,7 @@ Pages built from `src/data/` and `src/content/` update by themselves (sidebar th
 | A project's links | Give each link a plain-language `note` for the "Get it" popup. The CV card's links. |
 | Profile, skills, experience or socials (`src/data/*.yaml`) | `cv/cv.html` (header, summary, sidebar contact, socials and skills), then re-render the PDF. A contact method people can use for help → `src/data/help.yaml`. |
 | A product release or new feature | Its project page text, its CV card, its privacy policy if data handling changed. Offer to write a post; don't publish one unasked. |
+| Profile, skills, socials, or the resume/CV URLs | The GitHub profile README, in the separate repo `../ibo-umbrel` (`README.md`). Keep it compact: no projects, no stats. |
 | A channel renamed, or a button or label that copy refers to (e.g. *Get it*, `#all-projects`, `#help`) | `src/data/help.yaml`, `src/pages/help.astro`, the policies and posts that mention it. |
 
 Re-render the CV PDF from the repo root (headless Chrome, PowerShell), then read the PDF and
@@ -54,6 +53,13 @@ check it is still one page and nothing wraps badly:
 Before finishing, search the repo (not `node_modules`, `dist`, `.astro`) for the old name, id and
 URLs of anything renamed or removed, and fix every hit. Write user-facing copy (help, popups,
 policies, project pages) for everyday users, not developers.
+
+## Claude Code setup
+
+- Hooks in `.claude/settings.json`: `publish-guard.mjs` asks before a push that makes new posts public;
+  `check-on-stop.mjs` runs `pnpm check` when site files changed.
+- Skills in `.claude/skills/`: `sync-content` (the table above) and `publish-post`.
+- Playwright MCP (`.mcp.json`) runs headless. Use it to check layout and interactions on `pnpm dev` or `pnpm preview`.
 
 ## Rules
 
@@ -75,9 +81,6 @@ policies, project pages) for everyday users, not developers.
 - **New sidebar channel:** add to `NAVIGATION` in `src/config/navigation.ts` and create the page.
   To list a collection's entries as threads under it, set `threads` and handle the source in
   `getThreads()` in `src/components/layout/ChannelSidebar.astro`.
-- **New cross-post platform:** add `scripts/crosspost/adapters/<id>.mjs`, register it in
-  `scripts/crosspost/index.mjs`, add the id to `PLATFORMS` in `src/content.config.ts`, add
-  secrets to both workflows and `.env.example`, and document it in README.
 - Use `pnpm`, never npm/yarn (lockfile is `pnpm-lock.yaml`).
 - Astro 7 compiler is strict: close every tag, no `<div>` inside `<p>`.
 - Never commit `.env` or secrets.

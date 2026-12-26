@@ -1,7 +1,7 @@
 # ibo-umbrel.github.io
 
 My social hub: **portfolio, resume, projects and blog in one place**, styled like Discord.
-Everything I publish starts here as a file, then goes out to every platform.
+Everything I publish starts here as a file.
 
 🌐 **https://ibo-umbrel.github.io** · built with [Astro](https://astro.build) + React · deployed on GitHub Pages
 
@@ -29,21 +29,9 @@ pnpm new:post "My post title"          # creates src/content/posts/my-post-title
 pnpm new:post "Work in progress" --draft
 ```
 
-Fill in `description` and `tags`, write Markdown (or `.mdx`), commit, push to `main`. That's it:
+Fill in `description` and `tags`, write Markdown (or `.mdx`), commit, push to `main`. That's it: the **Deploy** workflow builds and publishes the site.
 
-1. **Deploy** workflow builds and publishes the site.
-2. Then it **cross-posts** every post *added* in that push with `crosspost.enabled: true` to Telegram, Discord and X.
-
-Frontmatter controls sharing:
-
-```yaml
-crosspost:
-  enabled: true                   # off by default (site only)
-  platforms: [telegram, discord]  # default: all
-  text: "Short custom text for social posts"
-```
-
-Drafts (`draft: true`) show in `pnpm dev` only and are never cross-posted.
+Drafts (`draft: true`) show in `pnpm dev` only.
 
 **Videos:** put a link on its own line and it becomes a player. A link inside a sentence stays a link.
 
@@ -59,26 +47,6 @@ https://youtu.be/VIDEO_ID
 
 Supported: YouTube (`watch?v=`, `youtu.be`, Shorts, live, `?t=` start times), Vimeo, Google Slides and video files
 (`.mp4`, `.webm`, `.ogg`, `.mov`) by URL or from `public/` (e.g. `public/videos/demo.mp4` → `/videos/demo.mp4`).
-
-### Cross-posting setup (one time)
-
-Add these as **repository secrets** (Settings → Secrets and variables → Actions). A platform without secrets is simply skipped.
-
-| Platform | Secrets | How to get them |
-| --- | --- | --- |
-| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Create a bot with [@BotFather](https://t.me/BotFather), add it as an admin of your channel. Chat id is `@channelname` or the numeric id. |
-| Discord | `DISCORD_WEBHOOK_URL` | Server Settings → Integrations → Webhooks → New Webhook → Copy URL. |
-| X | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | App on [developer.x.com](https://developer.x.com) with **Read and write** permission, OAuth 1.0a keys. |
-
-Instagram, YouTube and Patreon have no simple posting API, so each run's summary includes **copy-paste text** for them.
-
-Re-share or retry a post: **Actions → Cross-post → Run workflow** (dry run by default). Locally:
-
-```sh
-pnpm build
-pnpm crosspost --site dist hello-world          # preview only
-pnpm crosspost --live hello-world               # uses .env (see .env.example)
-```
 
 ## Adding a project
 
@@ -112,11 +80,9 @@ The site also publishes its data as JSON, for bots, scripts or other sites:
 
 ```
 .github/workflows/
-  deploy.yml        build → GitHub Pages → cross-post new posts
-  crosspost.yml     manual re-share
+  deploy.yml        build → GitHub Pages
   ci.yml            check + build on PRs
 scripts/
-  crosspost/        cross-poster (one adapter per platform)
   new-post.mjs      scaffolding
   new-project.mjs
 src/

@@ -4,8 +4,6 @@ description: Why I built a zero-dependency translation utility for Node.js, and 
 date: 2026-11-29
 tags: [open-source, npm, typescript]
 projects: [utranslate]
-crosspost:
-  enabled: false
 ---
 
 **utranslate** is a lightweight, dependency-free Node.js translation utility,
