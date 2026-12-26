@@ -7,7 +7,7 @@ import { getPosts } from '@/lib/content';
 
 const posts = await getPosts();
 ---
-<AppLayout title="Posts" channel="posts" icon="forum" topic="Everything I write starts here, then goes out to every platform">
+<AppLayout title="Posts" channel="posts" icon="forum" topic="Everything I write lives here">
   <ForumChannel entries={posts} noun="post">
     <a class="rss" href="/rss.xml" target="_blank" rel="noopener"><Icon name="rss" size={18} /> RSS feed</a>
   </ForumChannel>

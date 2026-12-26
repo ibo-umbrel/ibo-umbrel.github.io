@@ -1,5 +1,9 @@
 {
   "mcpServers": {
-    "astro-docs": { "type": "http", "url": "https://mcp.docs.astro.build/mcp" }
+    "astro-docs": { "type": "http", "url": "https://mcp.docs.astro.build/mcp" },
+    "playwright": {
+      "command": "pnpm",
+      "args": ["dlx", "@playwright/mcp@latest", "--headless", "--isolated", "--output-dir", ".playwright-mcp"]
+    }
   }
 }

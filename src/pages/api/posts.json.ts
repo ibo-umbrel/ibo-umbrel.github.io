@@ -1,8 +1,4 @@
-/**
- * Published posts with everything the cross-poster needs (scripts/crosspost).
- * The cross-poster reads this from the LIVE site after deploy, so links it
- * shares are guaranteed to work.
- */
+/** Published posts as JSON, for bots, scripts or other sites. */
 import type { APIRoute } from 'astro';
 import { getPosts } from '@/lib/content';
 
@@ -16,7 +12,6 @@ export const GET: APIRoute = async ({ site }) => {
       description: p.data.description,
       date: p.data.date.toISOString(),
       tags: p.data.tags,
-      crosspost: p.data.crosspost,
     }));
   return new Response(JSON.stringify(posts, null, 2), { headers: { 'Content-Type': 'application/json' } });
 };

@@ -42,10 +42,6 @@ date: ${today}
 tags: []
 draft: ${values.draft}
 # projects: [utranslate]        # link projects by file name
-crosspost:
-  enabled: false                # true = also share to social platforms
-  # platforms: [telegram, discord, x]
-  # text: "Custom short text for social posts (otherwise: title — description)"
 ---
 
 Write your post here.
